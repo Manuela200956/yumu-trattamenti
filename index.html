@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>YUMU — Trattamenti Bioenergetici</title>
+<title>YUMU — Ascolti guidati</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <!-- Firebase -->
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -52,12 +52,12 @@ footer{background:var(--white);border-top:1px solid rgba(0,0,0,.05);padding:40px
     <li><a onclick="goPage('home')" id="nav-home" class="active">Home</a></li>
     <li><a onclick="goPage('home','about')">Chi Sono</a></li>
     <li><a onclick="goPage('home','services')">Servizi</a></li>
-    <li><a onclick="goPage('shop')" id="nav-shop">Trattamenti</a></li>
+    <li><a onclick="goPage('shop')" id="nav-shop">Ascolti</a></li>
     <li id="nav-testi" style="display:none"><a onclick="goPage('home','testimonials')">Testimonianze</a></li>
     <li><a onclick="goPage('home','contact')">Contatti</a></li>
   </ul>
   <div style="display:flex;gap:12px;align-items:center;">
-    <button class="nav-cta" onclick="goPage('shop')">Acquista</button>
+    <button class="nav-cta" onclick="goPage('shop')">Esplora</button>
   </div>
 </nav>
 
@@ -65,11 +65,11 @@ footer{background:var(--white);border-top:1px solid rgba(0,0,0,.05);padding:40px
 <div class="page active" id="page-home">
   <div class="hero">
     <div class="hero-content">
-      <div class="hero-badge" id="ed-badge">Trattamenti Bioenergetici</div>
+      <div class="hero-badge" id="ed-badge">Ascolti guidati e supporto energetico</div>
       <h1 id="ed-hero-title">Riequilibra la tua <em>energia cellulare</em></h1>
       <p id="ed-hero-text">Frequenze, campo morfogenetico e informazione biologica al servizio del tuo benessere. Per persone, animali e piante.</p>
       <div class="hero-buttons">
-        <button class="hero-btn" onclick="goPage('shop')" id="ed-btn1">🛒 Esplora i Trattamenti</button>
+        <button class="hero-btn" onclick="goPage('shop')" id="ed-btn1">🎧 Esplora gli ascolti</button>
         <button class="hero-btn-outline" onclick="goPage('home','about')" id="ed-btn2">Chi Sono →</button>
       </div>
     </div>
@@ -81,7 +81,7 @@ footer{background:var(--white);border-top:1px solid rgba(0,0,0,.05);padding:40px
         <div class="section-label">Chi Sono</div>
         <div class="section-title" id="ed-cs-title">Un approccio unico al benessere</div>
         <p class="section-sub" style="margin-bottom:20px" id="ed-cs-text1">Lavoro con il campo morfogenetico e informazionale delle cellule, utilizzando toni binaurali e decreti frequenziali per riequilibrare l'energia a livello profondo.</p>
-        <p class="section-sub" id="ed-cs-text2">I miei trattamenti si applicano a persone, animali e piante.</p>
+        <p class="section-sub" id="ed-cs-text2">Il mio lavoro si rivolge a persone, animali, terreni e ambienti.</p>
       </div>
       <div class="about-visual fade-in" id="ed-cs-emoji">🌿</div>
     </div>
@@ -93,9 +93,9 @@ footer{background:var(--white);border-top:1px solid rgba(0,0,0,.05);padding:40px
       <div class="section-title">Tre regni, un unico approccio</div>
     </div>
     <div class="cards" id="servicesCards">
-      <div class="card fade-in" onclick="goPage('shop')"><div class="card-icon" style="background:rgba(8,145,178,.08);">🧬</div><h3>Trattamenti per Persone</h3><p>Riequilibrio bioenergetico personalizzato attraverso frequenze mirate.</p><span class="card-tag">Esplora →</span></div>
-      <div class="card fade-in" onclick="goPage('shop')"><div class="card-icon" style="background:rgba(21,101,168,.08);">🐾</div><h3>Trattamenti per Animali</h3><p>Supporto all'equilibrio energetico degli animali.</p><span class="card-tag">Esplora →</span></div>
-      <div class="card fade-in" onclick="goPage('shop')"><div class="card-icon" style="background:rgba(34,211,238,.08);">🌾</div><h3>Trattamenti per Terreni</h3><p>Tecniche bioenergetiche per l'agricoltura.</p><span class="card-tag">Esplora →</span></div>
+      <div class="card fade-in" onclick="openSection('persone')"><div class="card-icon" style="background:rgba(8,145,178,.08);">🧍</div><h3>Persone</h3><p>Ascolti guidati per il benessere di ogni giorno.</p><span class="card-tag">Esplora →</span></div>
+      <div class="card fade-in" onclick="openSection('animali')"><div class="card-icon" style="background:rgba(21,101,168,.08);">🐾</div><h3>Animali</h3><p>Supporto energetico per i nostri amici animali.</p><span class="card-tag">Esplora →</span></div>
+      <div class="card fade-in" onclick="openSection('terreni')"><div class="card-icon" style="background:rgba(34,211,238,.08);">🌾</div><h3>Terreni e Ambienti</h3><p>Armonizzazione di terreni, case e luoghi.</p><span class="card-tag">Esplora →</span></div>
     </div>
   </section>
 
@@ -116,7 +116,7 @@ footer{background:var(--white);border-top:1px solid rgba(0,0,0,.05);padding:40px
       <div class="contact-info fade-in">
         <div class="contact-item"><div class="contact-icon">📧</div><div><h4>Email</h4><p id="ed-email">info@yumu.ch</p></div></div>
         <div class="contact-item" id="ct-phone-row" style="display:none"><div class="contact-icon">📱</div><div><h4>Telefono</h4><p id="ed-phone"></p></div></div>
-        <div class="contact-item"><div class="contact-icon">📍</div><div><h4>Sede</h4><p id="ed-address">Svizzera — Trattamenti a distanza</p></div></div>
+        <div class="contact-item"><div class="contact-icon">📍</div><div><h4>Sede</h4><p id="ed-address">Svizzera — Percorsi a distanza</p></div></div>
         <div class="contact-item"><div class="contact-icon">⏰</div><div><h4>Orari</h4><p id="ed-hours">Lun — Ven: 9:00 — 18:00</p></div></div>
       </div>
       <div class="form fade-in">
@@ -134,13 +134,13 @@ footer{background:var(--white);border-top:1px solid rgba(0,0,0,.05);padding:40px
 <div class="page" id="page-shop">
   <div style="max-width:1100px;margin:0 auto;padding:20px;">
     <div class="shop-header">
-      <h1><strong>Trattamenti</strong> Quantistici</h1>
-      <p>Seleziona il macro settore del corpo per esplorare i programmi disponibili</p>
+      <h1><strong>Ascolti</strong> guidati</h1>
+      <p>Scegli la sezione e la categoria che ti interessa</p>
     </div>
     <div style="position:relative;max-width:400px;margin:0 auto 30px;">
       <div class="shop-search">
         <span style="font-size:16px;margin-right:10px;opacity:.4;">🔍</span>
-        <input type="text" id="searchInput" placeholder="Cerca trattamento..." oninput="doSearch()"/>
+        <input type="text" id="searchInput" placeholder="Cerca un ascolto, un PDF, un sigillo..." oninput="doSearch()"/>
         <button class="search-clear" id="searchClear" onclick="clearSearch()">✕</button>
       </div>
       <div class="search-dropdown" id="searchDropdown"></div>
@@ -151,7 +151,7 @@ footer{background:var(--white);border-top:1px solid rgba(0,0,0,.05);padding:40px
 
 <footer>
   <div class="f-logo">YUMU</div>
-  <p id="ed-disclaimer">I trattamenti quantistici non sostituiscono pareri medici o cure farmacologiche.<br>L'utente utilizza il servizio come supporto bioenergetico complementare.</p>
+  <p id="ed-disclaimer">Gli ascolti guidati non sono un dispositivo medico e non sostituiscono pareri medici o cure farmacologiche.<br>L'utente li utilizza come supporto complementare per il proprio benessere.</p>
   <p style="margin-top:12px">© 2026 YUMU — Tutti i diritti riservati.</p>
 </footer>
 
@@ -171,32 +171,47 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 
 // ============================================
-// SECTORS
+// CATALOGO: Sezioni > Categorie > Contenuti
 // ============================================
-const SB=[
-  {id:"neurological",name:"Sistema Nervoso",icon:"🧠",color:"#0891b2",gradient:"linear-gradient(135deg,#0891b2,#22d3ee)",description:"Cervello, midollo spinale, nervi periferici",systems:[{id:"sn-c",name:"Sistema Nervoso Centrale",treatments:[]},{id:"sn-p",name:"Sistema Nervoso Periferico",treatments:[]},{id:"sn-a",name:"Sistema Nervoso Autonomo",treatments:[]}]},
-  {id:"cardiovascular",name:"Sistema Cardiovascolare",icon:"❤️",color:"#e11d48",gradient:"linear-gradient(135deg,#e11d48,#fb7185)",description:"Cuore, arterie, vene, circolazione",systems:[{id:"cv-h",name:"Cuore e Vasi",treatments:[]},{id:"cv-b",name:"Circolazione Sanguigna",treatments:[]}]},
-  {id:"musculoskeletal",name:"Apparato Muscolo-Scheletrico",icon:"🦴",color:"#059669",gradient:"linear-gradient(135deg,#059669,#34d399)",description:"Ossa, muscoli, articolazioni, tendini",systems:[{id:"ms-b",name:"Sistema Scheletrico",treatments:[]},{id:"ms-m",name:"Sistema Muscolare",treatments:[]},{id:"ms-j",name:"Articolazioni e Tendini",treatments:[]}]},
-  {id:"digestive",name:"Apparato Digerente",icon:"🫁",color:"#d97706",gradient:"linear-gradient(135deg,#d97706,#fbbf24)",description:"Stomaco, intestino, fegato, pancreas",systems:[{id:"di-g",name:"Tratto Gastrointestinale",treatments:[]},{id:"di-l",name:"Fegato e Pancreas",treatments:[]}]},
-  {id:"respiratory",name:"Apparato Respiratorio",icon:"💨",color:"#1565a8",gradient:"linear-gradient(135deg,#1565a8,#74b9ff)",description:"Polmoni, bronchi, vie aeree",systems:[{id:"re-l",name:"Polmoni e Bronchi",treatments:[]}]},
-  {id:"endocrine",name:"Sistema Endocrino",icon:"⚡",color:"#9333ea",gradient:"linear-gradient(135deg,#9333ea,#c084fc)",description:"Tiroide, surrenali, ipofisi, ormoni",systems:[{id:"en-t",name:"Tiroide e Metabolismo",treatments:[]},{id:"en-a",name:"Ghiandole Surrenali",treatments:[]},{id:"en-i",name:"Ipofisi e Ipotalamo",treatments:[]}]},
-  {id:"immune",name:"Sistema Immunitario",icon:"🛡️",color:"#0891b2",gradient:"linear-gradient(135deg,#0891b2,#67e8f9)",description:"Difese, linfociti, risposta immunitaria",systems:[{id:"im-d",name:"Difese Naturali",treatments:[]},{id:"im-a",name:"Risposta Autoimmune",treatments:[]}]},
-  {id:"urinary",name:"Apparato Urinario",icon:"💧",color:"#0284c7",gradient:"linear-gradient(135deg,#0284c7,#38bdf8)",description:"Reni, vescica, vie urinarie",systems:[{id:"ur-k",name:"Reni e Vie Urinarie",treatments:[]}]},
-  {id:"visual",name:"Sistema Visivo",icon:"👁️",color:"#6366f1",gradient:"linear-gradient(135deg,#6366f1,#a5b4fc)",description:"Occhi, retina, nervo ottico",systems:[{id:"vi-o",name:"Occhio e Strutture Oculari",treatments:[]},{id:"vi-n",name:"Nervo Ottico e Via Visiva",treatments:[]}]},
-  {id:"cutaneous",name:"Sistema Cutaneo",icon:"🫧",color:"#f472b6",gradient:"linear-gradient(135deg,#db2777,#f9a8d4)",description:"Pelle, derma, epidermide",systems:[{id:"cu-p",name:"Pelle e Derma",treatments:[]},{id:"cu-a",name:"Annessi Cutanei",treatments:[]}]},
-  {id:"lymphatic",name:"Sistema Linfatico",icon:"🫀",color:"#14b8a6",gradient:"linear-gradient(135deg,#14b8a6,#5eead4)",description:"Linfonodi, vasi linfatici, milza",systems:[{id:"ly-v",name:"Vasi Linfatici e Drenaggio",treatments:[]},{id:"ly-o",name:"Linfonodi e Organi Linfatici",treatments:[]}]},
-  {id:"reproductive",name:"Apparato Riproduttivo",icon:"🌸",color:"#e879a0",gradient:"linear-gradient(135deg,#be185d,#f9a8d4)",description:"Sistema riproduttivo femminile e maschile",systems:[{id:"rp-f",name:"Apparato Riproduttivo Femminile",treatments:[]},{id:"rp-m",name:"Apparato Riproduttivo Maschile",treatments:[]}]},
-  {id:"venous",name:"Sistema Venoso",icon:"🩸",color:"#7c3aed",gradient:"linear-gradient(135deg,#7c3aed,#c4b5fd)",description:"Vene, ritorno venoso, microcircolo",systems:[{id:"ve-p",name:"Vene e Ritorno Venoso",treatments:[]},{id:"ve-m",name:"Microcircolo Venoso",treatments:[]}]}
-];
+const TIPI={audio:{icon:'🎧',label:'Traccia audio'},pdf:{icon:'📄',label:'PDF informativo'},sigillo:{icon:'✴️',label:'Sigillo (immagine)'},testo:{icon:'📝',label:'Testo'}};
+const SISTEMI={centrale:'Sistema nervoso centrale',periferico:'Sistema nervoso periferico',autonomo:'Sistema nervoso autonomo'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeUrl(u){u=String(u||'').trim();if(!u)return '';if(/^https:\/\//i.test(u)){try{return new URL(u).href;}catch(e){return '';}}return /^(?!\/)[\w\-.\/%]+$/.test(u)?u:'';}
+function defaultCatalogo(){
+  const c=(id,name,icon,desc,soon)=>({id,name,icon,desc,soon:!!soon,elementi:[]});
+  return {sezioni:[
+    {id:'persone',name:'Persone',icon:'🧍',desc:'Ascolti guidati per il benessere di ogni giorno',soon:false,richiesta:false,categorie:[
+      c('mente','Pensieri e mente','🧠','Per fare spazio alla mente e ritrovare chiarezza'),
+      c('sera','Sera e riposo','🌙','Per accompagnare la sera e il riposo',true),
+      c('emozioni','Emozioni e relazioni','💞','Per ritrovare equilibrio emotivo e serenità nei legami'),
+      c('autostima','Autostima','🌟','Per riconoscere il proprio valore',true),
+      c('convinzioni','Convinzioni e fiducia','🗝️','Per lasciare andare schemi che frenano e ritrovare fiducia'),
+      c('denaro','Denaro e abbondanza','🪙','Per un rapporto più sereno con il denaro',true),
+      c('direzione','Direzione e motivazione','🧭','Per ritrovare slancio e direzione'),
+      c('nuovi-inizi','Nuovi inizi dopo i 50','🌱','Per accompagnare i cambiamenti e le nuove fasi della vita'),
+      c('crescita','Crescita interiore e meditazione','🧘','Per il proprio percorso interiore',true),
+      c('fisico','Benessere fisico generico','🌿','Supporto di benessere generale',true)]},
+    {id:'animali',name:'Animali',icon:'🐾',desc:'Supporto energetico per i nostri amici animali',soon:true,richiesta:false,categorie:[c('generale','Benessere generale','🐾','',true)]},
+    {id:'terreni',name:'Terreni e Ambienti',icon:'🌾',desc:'Armonizzazione di terreni, case e luoghi',soon:true,richiesta:true,categorie:[c('generale','Armonia dei luoghi','🌾','',true)]}
+  ]};
+}
+// Vecchi "trattamenti" -> nuova struttura (solo se il catalogo non è ancora stato salvato)
+function fromLegacy(d){
+  const cat=defaultCatalogo();const per=cat.sezioni[0];
+  const map={'sn-c':'centrale','sn-p':'periferico','sn-a':'autonomo'};
+  Object.keys(d||{}).forEach(k=>{
+    if(!Array.isArray(d[k]))return;
+    const dest=per.categorie.find(x=>x.id===(k.indexOf('sn-')===0?'mente':'fisico'));
+    d[k].forEach(t=>dest.elementi.push({id:t.id||('e_'+Math.random().toString(36).slice(2,8)),tipo:'audio',title:t.name||'',subtitle:t.subtitle||'',presentation:t.presentation||'',description:t.description||'',body:'',fileUrl:'',coverUrl:'',access:'paid',price:t.price||'',buyUrl:t.buyUrl||'',sistema:map[k]||'',hz:t.hz||'',differential:t.differential||'',duration:t.duration||'',target:t.target||'',benefits:t.benefits||[],tags:t.tags||[]}));
+  });
+  return cat;
+}
 
-let SECTORS = SB;
-const ALL = [];
-
+let CAT=defaultCatalogo();
+const ALL=[];
 function rebuildAll(){
   ALL.length=0;
-  SECTORS.forEach(s=>s.systems.forEach(sys=>sys.treatments.forEach(t=>{
-    ALL.push({...t,sectorId:s.id,sectorName:s.name,sectorIcon:s.icon,sectorColor:s.color,sectorGradient:s.gradient,systemName:sys.name,systemId:sys.id});
-  })));
+  CAT.sezioni.forEach(sz=>sz.categorie.forEach(k=>k.elementi.forEach(t=>ALL.push({...t,sezId:sz.id,sezName:sz.name,catId:k.id,catName:k.name}))));
 }
 
 // ============================================
@@ -204,12 +219,11 @@ function rebuildAll(){
 // ============================================
 async function loadFromFirebase() {
   try {
-    // Treatments
+    // Contenuti (sezioni > categorie > contenuti)
     const treatDoc = await db.collection('site').doc('treatments').get();
-    if (treatDoc.exists) {
-      const d = treatDoc.data();
-      SECTORS.forEach(s => s.systems.forEach(sys => { if(d[sys.id]) sys.treatments = d[sys.id]; }));
-    }
+    const d0 = treatDoc.exists ? treatDoc.data() : {};
+    CAT = (d0.catalogo && Array.isArray(d0.catalogo.sezioni)) ? d0.catalogo : fromLegacy(d0);
+    CAT.sezioni.forEach(sz=>{sz.categorie=sz.categorie||[];sz.categorie.forEach(k=>{k.elementi=k.elementi||[];});});
     rebuildAll();
     if(document.getElementById('page-shop').classList.contains('active'))renderShop();
 
@@ -240,7 +254,7 @@ async function loadFromFirebase() {
       const items = srvDoc.data().items;
       const colors = ['rgba(8,145,178,.08)','rgba(21,101,168,.08)','rgba(34,211,238,.08)'];
       document.getElementById('servicesCards').innerHTML = items.map((s,i) =>
-        `<div class="card" onclick="goPage('shop')"><div class="card-icon" style="background:${colors[i]||colors[0]};">${s.icon}</div><h3>${s.title}</h3><p>${s.text}</p><span class="card-tag">Esplora →</span></div>`
+        `<div class="card" onclick="openSectionIdx(${i})"><div class="card-icon" style="background:${colors[i]||colors[0]};">${esc(s.icon)}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p><span class="card-tag">Esplora →</span></div>`
       ).join('');
     }
 
@@ -275,79 +289,97 @@ async function loadFromFirebase() {
 }
 
 // ============================================
-// SHOP
+// SHOP: Sezioni > Categorie > Contenuti
 // ============================================
-let shopView='sectors', curSector=null, curSystem=null;
-
+let shopView='sez',curSezId=null,curCatId=null,curItemId=null,shopFilter={tipo:'',sistema:''};
+const getSez=()=>CAT.sezioni.find(s=>s.id===curSezId);
+const getCat=()=>{const s=getSez();return s&&s.categorie.find(c=>c.id===curCatId);};
+const countS=s=>s.categorie.reduce((n,c)=>n+c.elementi.length,0);
 function goPage(page, section){
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-'+page).classList.add('active');
   document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
   const n=document.getElementById('nav-'+page);if(n)n.classList.add('active');
-  if(page==='shop'){shopView='sectors';renderShop();window.scrollTo({top:0});}
+  if(page==='shop'){shopView='sez';renderShop();window.scrollTo({top:0});}
   else if(section)setTimeout(()=>document.getElementById(section).scrollIntoView({behavior:'smooth'}),100);
   else window.scrollTo({top:0});
 }
-
 function renderShop(){
   const c=document.getElementById('shopContent');
-  if(shopView==='sectors')renderSectors(c);
-  else if(shopView==='systems')renderSystems(c);
-  else if(shopView==='treatments')renderTreatments(c);
-  else if(shopView==='detail')renderDetail(c);
+  if(shopView==='cats'&&!getSez())shopView='sez';
+  if(shopView==='items'&&!getCat())shopView='cats';
+  if(shopView==='detail'&&!findItem(curItemId))shopView='items';
+  ({sez:renderSez,cats:renderCats,items:renderItems,detail:renderDetail})[shopView](c);
 }
+function go(v){shopView=v;renderShop();window.scrollTo({top:0});}
+function openSezById(id){curSezId=id;shopFilter={tipo:'',sistema:''};go('cats');}
+function openSection(id){goPage('shop');openSezById(id);}
+function openSectionIdx(i){const s=CAT.sezioni[i];if(s)openSection(s.id);else goPage('shop');}
+function openCatById(id){curCatId=id;shopFilter={tipo:'',sistema:''};go('items');}
+function openItem(id){curItemId=id;go('detail');}
+function findItem(id){const s=getSez(),k=s&&getCat();return k&&k.elementi.find(t=>t.id===id);}
+function openItemById(id){const r=ALL.find(x=>x.id===id);if(!r)return;curSezId=r.sezId;curCatId=r.catId;curItemId=id;go('detail');}
+function setFilter(k,v){shopFilter[k]=v;renderShop();}
 
-function renderSectors(c){
-  c.innerHTML='<div class="sectors-grid">'+SECTORS.map(s=>{
-    const tot=s.systems.reduce((n,sys)=>n+sys.treatments.length,0);
-    return`<div class="sector-card" onclick="openSector('${s.id}')"><div class="s-icon">${s.icon}</div><div class="s-name">${s.name}</div><div class="s-desc">${s.description}</div><div class="s-count">${tot?tot+' '+(tot===1?'trattamento':'trattamenti')+' →':s.systems.length+' sistemi →'}</div></div>`;
-  }).join('')+'</div>';
+function renderSez(c){
+  c.innerHTML='<div class="sectors-grid">'+CAT.sezioni.map(s=>{const n=countS(s);return`<div class="sector-card" onclick="openSezById('${esc(s.id)}')"><div class="s-icon">${esc(s.icon)}</div><div class="s-name">${esc(s.name)}</div><div class="s-desc">${esc(s.desc||'')}</div><div class="s-count">${n?n+(n===1?' contenuto':' contenuti')+' →':(s.soon?'In arrivo':'Esplora →')}</div></div>`;}).join('')+'</div>';
 }
-
-function openSector(id){curSector=SECTORS.find(s=>s.id===id);shopView='systems';renderShop();}
-
-function renderSystems(c){
-  const s=curSector;
-  let h=`<button class="shop-back" onclick="shopView='sectors';renderShop();">← Tutti i Settori</button><div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;"><span style="font-size:38px;">${s.icon}</span><div><h2 style="font-family:'Playfair Display',serif;font-size:28px;color:var(--deep);margin:0;">${s.name}</h2><p style="font-size:13px;color:var(--muted);margin-top:4px;">${s.description}</p></div></div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;">`;
-  s.systems.forEach(sys=>{
-    const n=sys.treatments.length;
-    h+=`<div class="system-card" onclick="openSystem('${sys.id}')"><div style="font-size:17px;font-weight:600;color:var(--deep);margin-bottom:8px;">${sys.name}</div><div style="font-size:12px;color:var(--muted);margin-bottom:16px;">${n?n+(n===1?' trattamento':' trattamenti'):'Nessun trattamento inserito'}</div>`;
-    if(n){sys.treatments.slice(0,3).forEach(t=>{h+=`<div style="padding:8px 12px;background:var(--warm);border-radius:10px;margin-bottom:6px;font-size:12px;font-weight:600;color:var(--deep);">${t.name}</div>`;});}
-    else{h+=`<div style="padding:16px;background:var(--warm);border-radius:10px;text-align:center;border:2px dashed var(--sand);font-size:12px;color:var(--light);">📋 Da compilare</div>`;}
-    h+=`<div style="text-align:right;font-size:10px;color:var(--teal);font-weight:600;margin-top:12px;">APRI →</div></div>`;
-  });
-  h+='</div>';c.innerHTML=h;
+function renderCats(c){
+  const s=getSez();
+  let h=`<button class="shop-back" onclick="go('sez')">← Tutte le sezioni</button><div style="display:flex;align-items:center;gap:14px;margin-bottom:24px;"><span style="font-size:38px;">${esc(s.icon)}</span><div><h2 style="font-family:'Playfair Display',serif;font-size:28px;color:var(--deep);margin:0;">${esc(s.name)}</h2><p style="font-size:13px;color:var(--muted);margin-top:4px;">${esc(s.desc||'')}</p></div></div>`;
+  if(s.richiesta)h+=`<div class="detail-section" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;"><div style="font-size:13px;color:var(--muted);line-height:1.6;max-width:560px;">Questi percorsi sono personalizzati e si attivano <strong>su richiesta</strong>. Scrivimi per sapere come procedere.</div><button class="hero-btn" style="padding:12px 26px;" onclick="requestInfo('${esc(s.name)}')">Scrivimi</button></div>`;
+  h+='<div class="sectors-grid" style="padding:0;">';
+  s.categorie.forEach(k=>{const n=k.elementi.length;h+=`<div class="sector-card" onclick="openCatById('${esc(k.id)}')"><div class="s-icon">${esc(k.icon)}</div><div class="s-name">${esc(k.name)}</div><div class="s-desc">${esc(k.desc||'')}</div><div class="s-count">${n?n+(n===1?' contenuto':' contenuti')+' →':'In arrivo'}</div></div>`;});
+  c.innerHTML=h+'</div>';
 }
-
-function openSystem(id){curSystem=curSector.systems.find(s=>s.id===id);shopView='treatments';renderShop();}
-
-function renderTreatments(c){
-  const s=curSector,sys=curSystem;
-  let h=`<button class="shop-back" onclick="shopView='systems';renderShop();">← ${s.name}</button><div style="margin-bottom:28px;"><div style="font-size:11px;color:var(--light);margin-bottom:6px;">${s.icon} ${s.name}</div><h2 style="font-family:'Playfair Display',serif;font-size:28px;color:var(--deep);margin:0;">${sys.name}</h2></div>`;
-  if(sys.treatments.length){
-    sys.treatments.forEach(t=>{
-      h+=`<div class="treatment-row" onclick="openDetail('${t.id}')"><div style="width:80px;height:80px;min-width:80px;border-radius:14px;background:${s.gradient};display:flex;align-items:center;justify-content:center;font-size:28px;opacity:.7;">${s.icon}</div><div style="flex:1;"><div style="font-size:17px;font-weight:600;color:var(--deep);">${t.name}</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">${t.subtitle||''}</div>${t.description?`<div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5;">${t.description.substring(0,120)}...</div>`:''}</div><div style="font-size:12px;color:var(--teal);font-weight:600;">DETTAGLI →</div></div>`;
-    });
-  } else {
-    h+=`<div style="text-align:center;padding:60px;color:var(--light);"><div style="font-size:48px;margin-bottom:16px;">📋</div><div>Nessun trattamento disponibile</div></div>`;
+function chip(label,on,fn){return`<button onclick="${fn}" style="padding:7px 16px;border-radius:50px;border:1px solid ${on?'var(--teal)':'var(--sand)'};background:${on?'var(--teal)':'var(--white)'};color:${on?'#fff':'var(--muted)'};font-family:'Outfit',sans-serif;font-size:12px;cursor:pointer;">${esc(label)}</button>`;}
+function priceTag(t){return t.access==='free'?'<span style="color:#059669;font-weight:700;">Gratis</span>':(t.price?'CHF '+esc(t.price):'A pagamento');}
+function renderItems(c){
+  const s=getSez(),k=getCat();
+  let h=`<button class="shop-back" onclick="go('cats')">← ${esc(s.name)}</button><div style="margin-bottom:24px;"><div style="font-size:11px;color:var(--light);margin-bottom:6px;">${esc(s.icon)} ${esc(s.name)}</div><h2 style="font-family:'Playfair Display',serif;font-size:28px;color:var(--deep);margin:0;">${esc(k.icon)} ${esc(k.name)}</h2>${k.desc?`<p style="font-size:13px;color:var(--muted);margin-top:6px;">${esc(k.desc)}</p>`:''}</div>`;
+  const tipi=[...new Set(k.elementi.map(t=>t.tipo))],sis=[...new Set(k.elementi.map(t=>t.sistema).filter(Boolean))];
+  if(tipi.length>1||sis.length){
+    h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">';
+    if(tipi.length>1){h+=chip('Tutti',!shopFilter.tipo,"setFilter('tipo','')");tipi.forEach(x=>h+=chip((TIPI[x]||TIPI.audio).icon+' '+(TIPI[x]||TIPI.audio).label,shopFilter.tipo===x,`setFilter('tipo','${esc(x)}')`));}
+    if(sis.length){h+=chip('Ogni sistema',!shopFilter.sistema,"setFilter('sistema','')");sis.forEach(x=>h+=chip(SISTEMI[x]||x,shopFilter.sistema===x,`setFilter('sistema','${esc(x)}')`));}
+    h+='</div>';
+  }
+  const list=k.elementi.filter(t=>(!shopFilter.tipo||t.tipo===shopFilter.tipo)&&(!shopFilter.sistema||t.sistema===shopFilter.sistema));
+  if(list.length){
+    list.forEach(t=>{const tp=TIPI[t.tipo]||TIPI.audio,cov=safeUrl(t.coverUrl);
+      h+=`<div class="treatment-row" onclick="openItem('${esc(t.id)}')"><div style="width:80px;height:80px;min-width:80px;border-radius:14px;background:linear-gradient(135deg,rgba(8,145,178,.12),rgba(21,101,168,.08));display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;">${cov?`<img src="${esc(cov)}" alt="" style="width:100%;height:100%;object-fit:cover;">`:tp.icon}</div><div style="flex:1;"><div style="font-size:11px;color:var(--light);margin-bottom:2px;">${tp.label}${t.sistema?' · '+esc(SISTEMI[t.sistema]||''):''}</div><div style="font-size:17px;font-weight:600;color:var(--deep);">${esc(t.title)}</div>${t.subtitle?`<div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(t.subtitle)}</div>`:''}${t.description?`<div style="font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5;">${esc(t.description.length>120?t.description.substring(0,120)+'...':t.description)}</div>`:''}</div><div style="text-align:right;font-size:13px;"><div>${priceTag(t)}</div><div style="font-size:12px;color:var(--teal);font-weight:600;margin-top:6px;">DETTAGLI →</div></div></div>`;});
+  }else{
+    h+=`<div style="text-align:center;padding:60px;color:var(--light);"><div style="font-size:48px;margin-bottom:16px;">${esc(k.icon)}</div><div>${k.elementi.length?'Nessun risultato con questi filtri':'In arrivo'}</div></div>`;
   }
   c.innerHTML=h;
 }
-
-function openDetail(id){window._did=id;shopView='detail';renderShop();}
-
 function renderDetail(c){
-  const t=ALL.find(x=>x.id===window._did);if(!t)return;
-  let h=`<button class="shop-back" onclick="shopView='treatments';renderShop();">← ${t.systemName}</button><div style="max-width:700px;margin:0 auto;">`;
-  h+=`<div class="detail-section" style="text-align:center;padding:40px;"><div style="font-size:12px;color:var(--light);margin-bottom:8px;">${t.sectorIcon} ${t.sectorName} → ${t.systemName}</div><h1 style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--deep);margin:0;">${t.name}</h1>${t.subtitle?`<div style="font-size:15px;color:var(--muted);margin-top:6px;">${t.subtitle}</div>`:''}<div style="display:flex;justify-content:center;gap:24px;margin-top:20px;font-size:13px;color:var(--light);flex-wrap:wrap;">${t.duration?`<span>⏱ ${t.duration}</span>`:''}${t.hz?`<span>〰 ${t.hz}</span>`:''}${t.differential?`<span>🔊 ${t.differential}</span>`:''}</div></div>`;
-  h+=`<div class="detail-section" style="padding:0;overflow:hidden;"><div style="height:200px;background:linear-gradient(135deg,rgba(8,145,178,.06),rgba(21,101,168,.04));display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;"><span style="font-size:60px;">${t.sectorIcon}</span></div></div>`;
-  if(t.presentation)h+=`<div class="detail-section"><h3>Presentazione</h3><p style="font-size:14px;line-height:1.8;color:var(--muted);">${t.presentation}</p></div>`;
-  if(t.description)h+=`<div class="detail-section"><h3>Descrizione</h3><p style="font-size:14px;line-height:1.8;color:var(--muted);">${t.description}</p></div>`;
-  if(t.benefits&&t.benefits.length)h+=`<div class="detail-section"><h3>Benefici</h3><div class="benefits-grid">${t.benefits.map(b=>`<div class="benefit-item"><span style="color:var(--teal);">✦</span>${b}</div>`).join('')}</div></div>`;
-  if(t.target)h+=`<div class="detail-section"><h3>A Chi è Rivolto</h3><p style="font-size:14px;line-height:1.8;color:var(--muted);">${t.target}</p></div>`;
-  if(t.hz||t.differential||t.duration)h+=`<div class="detail-section"><h3>Specifiche Tecniche</h3><div class="specs-grid">${t.hz?`<div class="spec-item"><div class="sp-label">Frequenze</div><div class="sp-value">${t.hz}</div></div>`:''} ${t.differential?`<div class="spec-item"><div class="sp-label">Differenziale</div><div class="sp-value">${t.differential}</div></div>`:''} ${t.duration?`<div class="spec-item"><div class="sp-label">Durata</div><div class="sp-value">${t.duration}</div></div>`:''}<div class="spec-item"><div class="sp-label">Formato</div><div class="sp-value">WAV 24-bit</div></div></div></div>`;
-  h+=`<div style="background:var(--white);border-radius:18px;padding:28px;border:1px solid var(--sand);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;"><div><div style="font-size:18px;font-weight:600;color:var(--deep);">${t.price?'CHF '+t.price:'Prezzo da definire'}</div><div style="font-size:12px;color:var(--muted);">${buyLink(t)?'Pagamento sicuro su Systeme.io':''}</div></div><div style="display:flex;gap:12px;"><button class="shop-back" onclick="shopView='treatments';renderShop();" style="margin:0;">← Indietro</button>${buyLink(t)?`<a href="${buyLink(t)}" style="padding:14px 30px;border-radius:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;text-decoration:none;">Acquista →</a>`:`<span style="padding:14px 30px;border-radius:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:var(--warm);color:var(--muted);">Disponibile a breve</span>`}</div></div></div>`;
+  const t=findItem(curItemId),s=getSez(),k=getCat(),tp=TIPI[t.tipo]||TIPI.audio,free=t.access==='free';
+  const file=safeUrl(t.fileUrl),cov=safeUrl(t.coverUrl),buy=buyLink(t);
+  let h=`<button class="shop-back" onclick="go('items')">← ${esc(k.name)}</button><div style="max-width:700px;margin:0 auto;">`;
+  h+=`<div class="detail-section" style="text-align:center;padding:40px;"><div style="font-size:12px;color:var(--light);margin-bottom:8px;">${esc(s.icon)} ${esc(s.name)} → ${esc(k.name)}</div><div style="font-size:12px;color:var(--teal);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">${tp.icon} ${tp.label}</div><h1 style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--deep);margin:0;">${esc(t.title)}</h1>${t.subtitle?`<div style="font-size:15px;color:var(--muted);margin-top:6px;">${esc(t.subtitle)}</div>`:''}<div style="display:flex;justify-content:center;gap:24px;margin-top:20px;font-size:13px;color:var(--light);flex-wrap:wrap;">${t.duration?`<span>⏱ ${esc(t.duration)}</span>`:''}${t.hz?`<span>〰 ${esc(t.hz)}</span>`:''}${t.differential?`<span>🔊 ${esc(t.differential)}</span>`:''}${t.sistema?`<span>◎ ${esc(SISTEMI[t.sistema]||'')}</span>`:''}</div></div>`;
+  if(cov)h+=`<div class="detail-section" style="padding:0;overflow:hidden;"><img src="${esc(cov)}" alt="" style="width:100%;display:block;"></div>`;
+  if(free){
+    if(t.tipo==='audio'&&file)h+=`<div class="detail-section" style="text-align:center;"><h3>Ascolta</h3><audio controls controlsList="nodownload" preload="none" src="${esc(file)}" style="width:100%;"></audio></div>`;
+    else if(t.tipo==='pdf'&&file)h+=`<div class="detail-section" style="text-align:center;"><h3>Documento</h3><a href="${esc(file)}" target="_blank" rel="noopener" style="display:inline-block;padding:14px 30px;border-radius:14px;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;text-decoration:none;">📄 Apri il PDF</a></div>`;
+    else if(t.tipo==='sigillo'&&file)h+=`<div class="detail-section" style="text-align:center;"><img src="${esc(file)}" alt="${esc(t.title)}" style="max-width:100%;border-radius:12px;"></div>`;
+    else if(t.tipo==='testo'&&t.body)h+=`<div class="detail-section"><p style="font-size:14px;line-height:1.8;color:var(--muted);white-space:pre-line;">${esc(t.body)}</p></div>`;
+  }
+  if(t.presentation)h+=`<div class="detail-section"><h3>Presentazione</h3><p style="font-size:14px;line-height:1.8;color:var(--muted);white-space:pre-line;">${esc(t.presentation)}</p></div>`;
+  if(t.description)h+=`<div class="detail-section"><h3>Descrizione</h3><p style="font-size:14px;line-height:1.8;color:var(--muted);white-space:pre-line;">${esc(t.description)}</p></div>`;
+  if(t.benefits&&t.benefits.length)h+=`<div class="detail-section"><h3>Punti chiave</h3><div class="benefits-grid">${t.benefits.map(b=>`<div class="benefit-item"><span style="color:var(--teal);">✦</span>${esc(b)}</div>`).join('')}</div></div>`;
+  if(t.target)h+=`<div class="detail-section"><h3>A chi è rivolto</h3><p style="font-size:14px;line-height:1.8;color:var(--muted);">${esc(t.target)}</p></div>`;
+  let act;
+  if(s.richiesta)act=`<button onclick="requestInfo('${esc(t.title)}')" style="padding:14px 30px;border-radius:14px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;">Richiedi →</button>`;
+  else if(free)act='';
+  else if(buy)act=`<a href="${esc(buy)}" style="padding:14px 30px;border-radius:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;text-decoration:none;">Acquista →</a>`;
+  else act=`<span style="padding:14px 30px;border-radius:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:var(--warm);color:var(--muted);">Disponibile a breve</span>`;
+  h+=`<div style="background:var(--white);border-radius:18px;padding:28px;border:1px solid var(--sand);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;"><div><div style="font-size:18px;font-weight:600;color:var(--deep);">${free?'Gratuito':(t.price?'CHF '+esc(t.price):'Prezzo da definire')}</div><div style="font-size:12px;color:var(--muted);">${(!free&&buy&&!s.richiesta)?'Pagamento sicuro su Systeme.io':''}</div></div><div style="display:flex;gap:12px;flex-wrap:wrap;"><button class="shop-back" onclick="go('items')" style="margin:0;">← Indietro</button>${act}</div></div></div>`;
   c.innerHTML=h;
+}
+function requestInfo(what){
+  goPage('home','contact');
+  setTimeout(()=>{const m=document.getElementById('cf-msg');if(m&&!m.value)m.value='Buongiorno, vorrei avere informazioni su: '+what+'.';},150);
 }
 
 // SEARCH
@@ -356,11 +388,10 @@ function doSearch(){
   const dd=document.getElementById('searchDropdown'),cb=document.getElementById('searchClear');
   cb.style.display=q?'block':'none';
   if(q.length<2){dd.classList.remove('active');return;}
-  const r=ALL.filter(t=>(t.name||'').toLowerCase().includes(q)||(t.subtitle||'').toLowerCase().includes(q)||(t.tags||[]).some(tag=>tag.includes(q))||(t.systemName||'').toLowerCase().includes(q)||(t.sectorName||'').toLowerCase().includes(q));
-  dd.innerHTML=r.length===0?'<div style="padding:24px;text-align:center;color:var(--light);">Nessun risultato</div>':r.map(t=>`<div class="search-item" onclick="clearSearch();openDetail('${t.id}');"><span style="font-size:22px;">${t.sectorIcon}</span><div><div style="font-size:14px;font-weight:600;">${t.name}</div><div style="font-size:11px;color:var(--light);">${t.sectorName} → ${t.systemName}</div></div><div style="margin-left:auto;font-size:11px;color:var(--teal);font-weight:600;">DETTAGLI →</div></div>`).join('');
+  const r=ALL.filter(t=>[t.title,t.subtitle,t.description,t.catName,t.sezName].join(' ').toLowerCase().includes(q)||(t.tags||[]).some(tag=>tag.includes(q)));
+  dd.innerHTML=r.length===0?'<div style="padding:24px;text-align:center;color:var(--light);">Nessun risultato</div>':r.map(t=>`<div class="search-item" onclick="clearSearch();openItemById('${esc(t.id)}');"><span style="font-size:22px;">${(TIPI[t.tipo]||TIPI.audio).icon}</span><div><div style="font-size:14px;font-weight:600;">${esc(t.title)}</div><div style="font-size:11px;color:var(--light);">${esc(t.sezName)} → ${esc(t.catName)}</div></div><div style="margin-left:auto;font-size:11px;color:var(--teal);font-weight:600;">DETTAGLI →</div></div>`).join('');
   dd.classList.add('active');
 }
-function clearSearch(){document.getElementById('searchInput').value='';document.getElementById('searchDropdown').classList.remove('active');document.getElementById('searchClear').style.display='none';}
 
 // ACQUISTO: solo link https inseriti dal pannello
 function buyLink(t){try{const u=new URL(t.buyUrl||'');return u.protocol==='https:'?u.href.replace(/"/g,'%22'):'';}catch(e){return '';}}
@@ -383,7 +414,7 @@ document.querySelectorAll('.fade-in').forEach(el=>obs.observe(el));
 
 // Load data from Firebase on startup
 loadFromFirebase();
-if(location.hash==='#trattamenti')goPage('shop');
+if(location.hash==='#trattamenti'||location.hash==='#ascolti')goPage('shop');
 </script>
 </body>
 </html>
