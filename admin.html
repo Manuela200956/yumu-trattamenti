@@ -150,7 +150,7 @@ code{background:var(--warm);padding:1px 6px;border-radius:4px;font-size:11px;}
     <div class="sidebar-section">
       <div class="sidebar-section-label">Shop & Vendite</div>
       <button class="nav-item" onclick="showPanel('piani')" id="nav-piani" style="display:none"><span class="nav-icon">💰</span> Piani e Prezzi</button>
-      <button class="nav-item" onclick="showPanel('trattamenti')" id="nav-trattamenti"><span class="nav-icon">💊</span> Trattamenti <span class="nav-badge" id="sidebarCount">0</span></button>
+      <button class="nav-item" onclick="showPanel('trattamenti')" id="nav-trattamenti"><span class="nav-icon">🎧</span> Tracce e contenuti <span class="nav-badge" id="sidebarCount">0</span></button>
       <button class="nav-item" onclick="showPanel('clienti')" id="nav-clienti" style="display:none"><span class="nav-icon">👥</span> Clienti <span class="nav-badge" id="clientiBadge">0</span></button>
     </div>
     <div class="sidebar-section">
@@ -172,19 +172,19 @@ code{background:var(--warm);padding:1px 6px;border-radius:4px;font-size:11px;}
       <!-- DASHBOARD -->
       <div class="panel active" id="panel-dashboard">
         <div class="stats-grid">
-          <div class="stat-card"><div class="stat-icon">💊</div><div class="stat-value" id="st-treat">—</div><div class="stat-label">Trattamenti</div></div>
+          <div class="stat-card"><div class="stat-icon">🎧</div><div class="stat-value" id="st-treat">—</div><div class="stat-label">Contenuti</div></div>
           <div class="stat-card"><div class="stat-icon">👥</div><div class="stat-value" id="st-clients">—</div><div class="stat-label">Clienti Totali</div></div>
           <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-value" id="st-active">—</div><div class="stat-label">Abbonamenti Attivi</div></div>
           <div class="stat-card"><div class="stat-icon">💬</div><div class="stat-value" id="st-testi">—</div><div class="stat-label">Testimonianze</div></div>
         </div>
         <div class="card">
-          <div class="card-title">💊 Trattamenti per Settore</div>
+          <div class="card-title">🎧 Contenuti per Sezione e Categoria</div>
           <div id="sectorStats"><div style="text-align:center;padding:20px;color:var(--light);">Caricamento...</div></div>
         </div>
         <div class="card">
           <div class="card-title">🚀 Azioni Rapide</div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button class="btn btn-secondary" onclick="showPanel('trattamenti')">➕ Aggiungi Trattamento</button>
+            <button class="btn btn-secondary" onclick="showPanel('trattamenti')">➕ Aggiungi contenuto</button>
             <button class="btn btn-secondary" onclick="showPanel('testimonianze')">💬 Nuova Testimonianza</button>
           </div>
         </div>
@@ -336,7 +336,7 @@ code{background:var(--warm);padding:1px 6px;border-radius:4px;font-size:11px;}
         <div class="card">
           <div class="card-title">🗑️ Zona Pericolosa</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-danger" onclick="confirmReset('treatments')">🗑️ Cancella tutti i trattamenti</button>
+            <button class="btn btn-danger" onclick="confirmReset('treatments')">🗑️ Cancella tutti i contenuti</button>
             <button class="btn btn-danger" onclick="confirmReset('all')">💥 Reset completo</button>
           </div>
         </div>
@@ -354,22 +354,42 @@ const db=firebase.firestore();
 const auth=firebase.auth();
 const ADMIN_UID="tmWUwArBIlb9uLfWomLGiiAkpZt2";
 
-// SECTORS
-const SECTORS=[
-  {id:"neurological",name:"Sistema Nervoso",icon:"🧠",gradient:"linear-gradient(135deg,#0891b2,#22d3ee)",description:"Cervello, midollo spinale, nervi",systems:[{id:"sn-c",name:"Sistema Nervoso Centrale",treatments:[]},{id:"sn-p",name:"Sistema Nervoso Periferico",treatments:[]},{id:"sn-a",name:"Sistema Nervoso Autonomo",treatments:[]}]},
-  {id:"cardiovascular",name:"Sistema Cardiovascolare",icon:"❤️",gradient:"linear-gradient(135deg,#e11d48,#fb7185)",description:"Cuore, arterie, vene",systems:[{id:"cv-h",name:"Cuore e Vasi",treatments:[]},{id:"cv-b",name:"Circolazione Sanguigna",treatments:[]}]},
-  {id:"musculoskeletal",name:"Muscolo-Scheletrico",icon:"🦴",gradient:"linear-gradient(135deg,#059669,#34d399)",description:"Ossa, muscoli, articolazioni",systems:[{id:"ms-b",name:"Sistema Scheletrico",treatments:[]},{id:"ms-m",name:"Sistema Muscolare",treatments:[]},{id:"ms-j",name:"Articolazioni e Tendini",treatments:[]}]},
-  {id:"digestive",name:"Apparato Digerente",icon:"🫁",gradient:"linear-gradient(135deg,#d97706,#fbbf24)",description:"Stomaco, intestino, fegato",systems:[{id:"di-g",name:"Tratto Gastrointestinale",treatments:[]},{id:"di-l",name:"Fegato e Pancreas",treatments:[]}]},
-  {id:"respiratory",name:"Apparato Respiratorio",icon:"💨",gradient:"linear-gradient(135deg,#1565a8,#74b9ff)",description:"Polmoni, bronchi",systems:[{id:"re-l",name:"Polmoni e Bronchi",treatments:[]}]},
-  {id:"endocrine",name:"Sistema Endocrino",icon:"⚡",gradient:"linear-gradient(135deg,#9333ea,#c084fc)",description:"Tiroide, surrenali, ormoni",systems:[{id:"en-t",name:"Tiroide e Metabolismo",treatments:[]},{id:"en-a",name:"Ghiandole Surrenali",treatments:[]},{id:"en-i",name:"Ipofisi e Ipotalamo",treatments:[]}]},
-  {id:"immune",name:"Sistema Immunitario",icon:"🛡️",gradient:"linear-gradient(135deg,#0891b2,#67e8f9)",description:"Difese, linfociti",systems:[{id:"im-d",name:"Difese Naturali",treatments:[]},{id:"im-a",name:"Risposta Autoimmune",treatments:[]}]},
-  {id:"urinary",name:"Apparato Urinario",icon:"💧",gradient:"linear-gradient(135deg,#0284c7,#38bdf8)",description:"Reni, vescica",systems:[{id:"ur-k",name:"Reni e Vie Urinarie",treatments:[]}]},
-  {id:"visual",name:"Sistema Visivo",icon:"👁️",gradient:"linear-gradient(135deg,#6366f1,#a5b4fc)",description:"Occhi, retina, nervo ottico",systems:[{id:"vi-o",name:"Occhio e Strutture Oculari",treatments:[]},{id:"vi-n",name:"Nervo Ottico",treatments:[]}]},
-  {id:"cutaneous",name:"Sistema Cutaneo",icon:"🫧",gradient:"linear-gradient(135deg,#db2777,#f9a8d4)",description:"Pelle, derma",systems:[{id:"cu-p",name:"Pelle e Derma",treatments:[]},{id:"cu-a",name:"Annessi Cutanei",treatments:[]}]},
-  {id:"lymphatic",name:"Sistema Linfatico",icon:"🫀",gradient:"linear-gradient(135deg,#14b8a6,#5eead4)",description:"Linfonodi, vasi linfatici",systems:[{id:"ly-v",name:"Vasi Linfatici",treatments:[]},{id:"ly-o",name:"Linfonodi",treatments:[]}]},
-  {id:"reproductive",name:"Apparato Riproduttivo",icon:"🌸",gradient:"linear-gradient(135deg,#be185d,#f9a8d4)",description:"Sistema riproduttivo",systems:[{id:"rp-f",name:"Apparato Femminile",treatments:[]},{id:"rp-m",name:"Apparato Maschile",treatments:[]}]},
-  {id:"venous",name:"Sistema Venoso",icon:"🩸",gradient:"linear-gradient(135deg,#7c3aed,#c4b5fd)",description:"Vene, microcircolo",systems:[{id:"ve-p",name:"Vene e Ritorno Venoso",treatments:[]},{id:"ve-m",name:"Microcircolo",treatments:[]}]}
-];
+// ============================================
+// CATALOGO: Sezioni > Categorie > Contenuti
+// ============================================
+const TIPI={audio:{icon:'🎧',label:'Traccia audio'},pdf:{icon:'📄',label:'PDF informativo'},sigillo:{icon:'✴️',label:'Sigillo (immagine)'},testo:{icon:'📝',label:'Testo'}};
+const SISTEMI={centrale:'Sistema nervoso centrale',periferico:'Sistema nervoso periferico',autonomo:'Sistema nervoso autonomo'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeUrl(u){u=String(u||'').trim();if(!u)return '';if(/^https:\/\//i.test(u)){try{return new URL(u).href;}catch(e){return '';}}return /^(?!\/)[\w\-.\/%]+$/.test(u)?u:'';}
+function defaultCatalogo(){
+  const c=(id,name,icon,desc,soon)=>({id,name,icon,desc,soon:!!soon,elementi:[]});
+  return {sezioni:[
+    {id:'persone',name:'Persone',icon:'🧍',desc:'Ascolti guidati per il benessere di ogni giorno',soon:false,richiesta:false,categorie:[
+      c('mente','Pensieri e mente','🧠','Per fare spazio alla mente e ritrovare chiarezza'),
+      c('sera','Sera e riposo','🌙','Per accompagnare la sera e il riposo',true),
+      c('emozioni','Emozioni e relazioni','💞','Per ritrovare equilibrio emotivo e serenità nei legami'),
+      c('autostima','Autostima','🌟','Per riconoscere il proprio valore',true),
+      c('convinzioni','Convinzioni e fiducia','🗝️','Per lasciare andare schemi che frenano e ritrovare fiducia'),
+      c('denaro','Denaro e abbondanza','🪙','Per un rapporto più sereno con il denaro',true),
+      c('direzione','Direzione e motivazione','🧭','Per ritrovare slancio e direzione'),
+      c('nuovi-inizi','Nuovi inizi dopo i 50','🌱','Per accompagnare i cambiamenti e le nuove fasi della vita'),
+      c('crescita','Crescita interiore e meditazione','🧘','Per il proprio percorso interiore',true),
+      c('fisico','Benessere fisico generico','🌿','Supporto di benessere generale',true)]},
+    {id:'animali',name:'Animali',icon:'🐾',desc:'Supporto energetico per i nostri amici animali',soon:true,richiesta:false,categorie:[c('generale','Benessere generale','🐾','',true)]},
+    {id:'terreni',name:'Terreni e Ambienti',icon:'🌾',desc:'Armonizzazione di terreni, case e luoghi',soon:true,richiesta:true,categorie:[c('generale','Armonia dei luoghi','🌾','',true)]}
+  ]};
+}
+// Vecchi "trattamenti" -> nuova struttura (solo se il catalogo non è ancora stato salvato)
+function fromLegacy(d){
+  const cat=defaultCatalogo();const per=cat.sezioni[0];
+  const map={'sn-c':'centrale','sn-p':'periferico','sn-a':'autonomo'};
+  Object.keys(d||{}).forEach(k=>{
+    if(!Array.isArray(d[k]))return;
+    const dest=per.categorie.find(x=>x.id===(k.indexOf('sn-')===0?'mente':'fisico'));
+    d[k].forEach(t=>dest.elementi.push({id:t.id||('e_'+Math.random().toString(36).slice(2,8)),tipo:'audio',title:t.name||'',subtitle:t.subtitle||'',presentation:t.presentation||'',description:t.description||'',body:'',fileUrl:'',coverUrl:'',access:'paid',price:t.price||'',buyUrl:t.buyUrl||'',sistema:map[k]||'',hz:t.hz||'',differential:t.differential||'',duration:t.duration||'',target:t.target||'',benefits:t.benefits||[],tags:t.tags||[]}));
+  });
+  return cat;
+}
 
 // LOGIN
 const $id=i=>document.getElementById(i);
@@ -411,14 +431,156 @@ async function initApp(){await loadTreatments();renderDashboard();loadAllForms()
 // FIREBASE HELPERS
 async function fbSave(id,data){await db.collection('site').doc(id).set(data);}
 async function fbLoad(id){const d=await db.collection('site').doc(id).get();return d.exists?d.data():null;}
-let treatLoaded=false;
-async function loadTreatments(){try{const d=await fbLoad('treatments');if(d){SECTORS.forEach(s=>s.systems.forEach(sys=>{if(d[sys.id])sys.treatments=d[sys.id];}));}treatLoaded=true;}catch(e){treatLoaded=false;showNotif('⚠️ Trattamenti non caricati: ricarica la pagina','error');}updateBadge();}
-async function saveTreatments(){if(!treatLoaded)throw new Error('Trattamenti non caricati');const d={};SECTORS.forEach(s=>s.systems.forEach(sys=>{if(sys.treatments.length)d[sys.id]=sys.treatments;}));try{await fbSave('treatments',d);}catch(e){SECTORS.forEach(s=>s.systems.forEach(sys=>sys.treatments=[]));await loadTreatments();throw e;}updateBadge();}
-function totalT(){return SECTORS.reduce((n,s)=>n+s.systems.reduce((m,sys)=>m+sys.treatments.length,0),0);}
+function newId(p){return p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+let CAT=null,catLoaded=false,treatView='sez',curSezId=null,curCatId=null;
+const getSez=()=>CAT&&CAT.sezioni.find(s=>s.id===curSezId);
+const getCat=()=>{const s=getSez();return s&&s.categorie.find(c=>c.id===curCatId);};
+const countS=s=>s.categorie.reduce((n,c)=>n+c.elementi.length,0);
+async function loadTreatments(){
+  try{const d=await fbLoad('treatments')||{};CAT=(d.catalogo&&Array.isArray(d.catalogo.sezioni))?d.catalogo:fromLegacy(d);
+    CAT.sezioni.forEach(s=>{s.categorie=s.categorie||[];s.categorie.forEach(c=>{c.elementi=c.elementi||[];});});catLoaded=true;}
+  catch(e){catLoaded=false;CAT=CAT||defaultCatalogo();showNotif('⚠️ Contenuti non caricati: ricarica la pagina','error');}
+  updateBadge();
+}
+async function saveTreatments(){
+  if(!catLoaded)throw new Error('Contenuti non caricati');
+  const ref=db.collection('site').doc('treatments');
+  try{try{await ref.update({catalogo:CAT});}catch(e){if(e&&e.code==='not-found')await ref.set({catalogo:CAT});else throw e;}}
+  catch(e){await loadTreatments();throw e;}
+  updateBadge();
+}
+function totalT(){return CAT?CAT.sezioni.reduce((n,s)=>n+countS(s),0):0;}
 function updateBadge(){document.getElementById('sidebarCount').textContent=totalT();}
 
+// ---------- NAVIGAZIONE ----------
+function renderTreatments(){
+  const bc=$id('treatBC'),c=$id('treatContent');
+  if(!CAT){c.innerHTML='<div class="card" style="text-align:center;color:var(--light);">Caricamento…</div>';return;}
+  const sez=getSez(),cat=getCat();
+  if(treatView==='cat'&&!cat)treatView=sez?'cats':'sez';
+  if(treatView==='cats'&&!sez)treatView='sez';
+  if(treatView==='sez'){
+    bc.innerHTML='<span class="bc-current">Tutte le sezioni</span>';
+    c.innerHTML=`<div class="card"><div class="card-title">🗂️ Scegli la sezione</div><div class="sector-grid">${CAT.sezioni.map(s=>`<div class="sector-nav-card" onclick="openSez('${esc(s.id)}')"><div style="font-size:34px;margin-bottom:8px;">${esc(s.icon)}</div><div style="font-size:14px;font-weight:600;color:var(--deep);">${esc(s.name)}</div><div style="font-size:11px;color:var(--teal);margin-top:4px;font-weight:600;">${s.categorie.length} categorie · ${countS(s)} contenuti</div>${s.soon?'<div style="font-size:10px;color:var(--light);margin-top:4px;">in arrivo sul sito</div>':''}</div>`).join('')}</div></div>`;
+  }else if(treatView==='cats'){
+    bc.innerHTML=`<span class="bc-link" onclick="treatView='sez';renderTreatments();">Sezioni</span><span style="opacity:.4;margin:0 4px;">›</span><span class="bc-current">${esc(sez.icon)} ${esc(sez.name)}</span>`;
+    c.innerHTML=`<div id="treatForm"></div><div class="card"><div class="card-title">${esc(sez.icon)} ${esc(sez.name)}<span style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-ghost btn-sm" onclick="showSezForm()">⚙️ Impostazioni sezione</button><button class="btn btn-secondary btn-sm" onclick="showCatForm()">➕ Categoria</button></span></div>
+      <div class="form-hint" style="margin:-8px 0 16px;">Puoi aggiungere quante categorie vuoi. In ogni categoria puoi inserire quanti contenuti vuoi.</div>
+      ${sez.categorie.map((k,i)=>`<div class="system-list-item" onclick="openCat('${esc(k.id)}')"><div style="display:flex;align-items:center;gap:12px;"><span style="font-size:24px;">${esc(k.icon)}</span><div><div style="font-size:14px;font-weight:600;color:var(--deep);">${esc(k.name)}</div><div style="font-size:11px;color:var(--teal);margin-top:2px;">${k.elementi.length?k.elementi.length+(k.elementi.length===1?' contenuto':' contenuti'):'Nessun contenuto'}${k.soon?' · <b>In arrivo</b>':''}</div></div></div><div style="display:flex;align-items:center;gap:6px;" onclick="event.stopPropagation()"><button class="btn btn-ghost btn-sm" onclick="moveCat('${esc(k.id)}',-1)" ${i===0?'disabled':''}>↑</button><button class="btn btn-ghost btn-sm" onclick="moveCat('${esc(k.id)}',1)" ${i===sez.categorie.length-1?'disabled':''}>↓</button><button class="btn btn-secondary btn-sm" onclick="showCatForm('${esc(k.id)}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteCat('${esc(k.id)}')">🗑️</button><span style="color:var(--teal);" onclick="openCat('${esc(k.id)}')">›</span></div></div>`).join('')||'<div class="empty-state"><div style="font-size:16px;font-weight:600;color:var(--deep);">Nessuna categoria</div><div class="form-hint">Premi “➕ Categoria” per crearne una.</div></div>'}</div>`;
+  }else{
+    bc.innerHTML=`<span class="bc-link" onclick="treatView='sez';renderTreatments();">Sezioni</span><span style="opacity:.4;margin:0 4px;">›</span><span class="bc-link" onclick="treatView='cats';renderTreatments();">${esc(sez.icon)} ${esc(sez.name)}</span><span style="opacity:.4;margin:0 4px;">›</span><span class="bc-current">${esc(cat.icon)} ${esc(cat.name)}</span>`;
+    renderItems(c);
+  }
+}
+function openSez(id){curSezId=id;treatView='cats';renderTreatments();}
+function openCat(id){curCatId=id;treatView='cat';renderTreatments();}
+
+// ---------- SEZIONE ----------
+function showSezForm(){
+  const s=getSez();
+  $id('treatForm').innerHTML=`<div class="add-form-wrap"><div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--deep);margin-bottom:18px;">⚙️ Impostazioni sezione</div>
+  <div class="form-grid-3"><div class="form-group"><label class="form-label">Icona (emoji)</label><input class="form-input" id="sf-i" value="${esc(s.icon)}" style="font-size:20px;text-align:center;"/></div><div class="form-group" style="grid-column:span 2;"><label class="form-label">Nome *</label><input class="form-input" id="sf-n" value="${esc(s.name)}"/></div></div>
+  <div class="form-group"><label class="form-label">Descrizione breve</label><input class="form-input" id="sf-d" value="${esc(s.desc||'')}"/></div>
+  <div class="form-group"><label style="font-size:13px;"><input type="checkbox" id="sf-s" ${s.soon?'checked':''}/> Mostra “In arrivo” finché non ci sono contenuti</label></div>
+  <div class="form-group"><label style="font-size:13px;"><input type="checkbox" id="sf-r" ${s.richiesta?'checked':''}/> Solo su richiesta (al posto di “Acquista” compare “Richiedi”)</label><div class="form-hint">Utile per trattamenti personalizzati (es. terreni: servono foto e luogo).</div></div>
+  <div style="display:flex;gap:10px;"><button class="btn btn-primary" onclick="saveSez()">💾 Salva</button><button class="btn btn-ghost" onclick="$id('treatForm').innerHTML=''">Annulla</button></div></div>`;
+  $id('treatForm').scrollIntoView({behavior:'smooth'});
+}
+async function saveSez(){
+  const s=getSez(),n=$id('sf-n').value.trim();if(!n){showNotif('⚠️ Inserisci il nome','error');return;}
+  s.name=n;s.icon=$id('sf-i').value.trim()||s.icon;s.desc=$id('sf-d').value.trim();s.soon=$id('sf-s').checked;s.richiesta=$id('sf-r').checked;
+  await saveTreatments();showNotif('✅ Sezione salvata','success');renderTreatments();
+}
+
+// ---------- CATEGORIE ----------
+function showCatForm(id){
+  const k=id?getSez().categorie.find(x=>x.id===id):{};
+  $id('treatForm').innerHTML=`<div class="add-form-wrap"><div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--deep);margin-bottom:18px;">${id?'✏️ Modifica':'➕ Nuova'} categoria</div>
+  <div class="form-grid-3"><div class="form-group"><label class="form-label">Icona (emoji)</label><input class="form-input" id="kf-i" value="${esc(k.icon||'✨')}" style="font-size:20px;text-align:center;"/></div><div class="form-group" style="grid-column:span 2;"><label class="form-label">Nome *</label><input class="form-input" id="kf-n" value="${esc(k.name||'')}" placeholder="Es: Autostima"/></div></div>
+  <div class="form-group"><label class="form-label">Descrizione breve</label><input class="form-input" id="kf-d" value="${esc(k.desc||'')}" placeholder="Una frase neutra e semplice"/></div>
+  <div class="form-group"><label style="font-size:13px;"><input type="checkbox" id="kf-s" ${k.soon?'checked':''}/> Segna come “In arrivo” (finché non ci sono contenuti)</label></div>
+  <div style="display:flex;gap:10px;"><button class="btn btn-primary" onclick="saveCat('${esc(id||'')}')">${id?'💾 Salva':'✅ Aggiungi'}</button><button class="btn btn-ghost" onclick="$id('treatForm').innerHTML=''">Annulla</button></div></div>`;
+  $id('treatForm').scrollIntoView({behavior:'smooth'});
+}
+async function saveCat(id){
+  const n=$id('kf-n').value.trim();if(!n){showNotif('⚠️ Inserisci il nome','error');return;}
+  const s=getSez();let k=id?s.categorie.find(x=>x.id===id):null;
+  if(!k){k={id:newId('c'),elementi:[]};s.categorie.push(k);}
+  k.name=n;k.icon=$id('kf-i').value.trim()||'✨';k.desc=$id('kf-d').value.trim();k.soon=$id('kf-s').checked;
+  await saveTreatments();showNotif('✅ Categoria salvata','success');renderTreatments();
+}
+function deleteCat(id){const k=getSez().categorie.find(x=>x.id===id);openModal('Elimina categoria',`Eliminare “${k.name}”${k.elementi.length?' e i suoi '+k.elementi.length+' contenuti':''}? Non si può annullare.`,async()=>{const s=getSez();s.categorie=s.categorie.filter(x=>x.id!==id);await saveTreatments();showNotif('🗑️ Eliminata','success');renderTreatments();});}
+async function moveCat(id,dir){const a=getSez().categorie,i=a.findIndex(x=>x.id===id),j=i+dir;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];await saveTreatments();renderTreatments();}
+moveCat=guard(moveCat);
+
+// ---------- CONTENUTI ----------
+function renderItems(c){
+  const sez=getSez(),cat=getCat(),list=cat.elementi;
+  c.innerHTML=`<div id="treatForm"></div><div class="card"><div class="card-title">${esc(cat.icon)} ${esc(cat.name)}<button class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="showItemForm()">➕ Aggiungi contenuto</button></div>${!list.length?`<div class="empty-state"><div style="font-size:48px;opacity:.4;">📋</div><div style="font-size:16px;font-weight:600;color:var(--deep);margin-top:14px;">Nessun contenuto</div><div class="form-hint">Puoi aggiungere tracce audio, PDF informativi, sigilli e testi, quanti ne vuoi.</div></div>`:list.map(t=>{const tp=TIPI[t.tipo]||TIPI.audio;return`<div class="treat-row"><div style="width:44px;height:44px;min-width:44px;border-radius:10px;background:var(--warm);display:flex;align-items:center;justify-content:center;font-size:20px;">${tp.icon}</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--deep);">${esc(t.title)}</div><div style="font-size:11px;color:var(--light);">${tp.label}${t.sistema?' · '+esc(SISTEMI[t.sistema]||''):''}${t.duration?' · '+esc(t.duration):''}</div></div><div style="font-size:12px;font-weight:700;margin-right:12px;color:${t.access==='free'?'var(--green)':'var(--teal)'};">${t.access==='free'?'Gratis':(t.price?'CHF '+esc(t.price):'A pagamento')}</div><div style="display:flex;gap:6px;"><button class="btn btn-secondary btn-sm" onclick="showItemForm('${esc(t.id)}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteItem('${esc(t.id)}')">🗑️</button></div></div>`;}).join('')}</div>`;
+}
+function selOpt(v,cur,label){return`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(label)}</option>`;}
+function showItemForm(eid){
+  const sez=getSez(),cat=getCat();
+  const t=eid?cat.elementi.find(x=>x.id===eid):{};
+  const v=k=>esc(t[k]||'');
+  $id('treatForm').innerHTML=`<div class="add-form-wrap"><div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--deep);margin-bottom:18px;">${eid?'✏️ Modifica':'➕ Nuovo'} contenuto</div>
+  <div class="form-grid-2">
+    <div class="form-group"><label class="form-label">Tipo</label><select class="form-input" id="if-tipo" onchange="toggleItemFields()">${Object.keys(TIPI).map(k=>selOpt(k,t.tipo||'audio',TIPI[k].icon+' '+TIPI[k].label)).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Accesso</label><select class="form-input" id="if-acc" onchange="toggleItemFields()">${selOpt('free',t.access||'paid','Gratis (si apre sul sito)')}${selOpt('paid',t.access||'paid','A pagamento (Systeme.io)')}</select></div>
+  </div>
+  <div class="form-group"><label class="form-label">Titolo *</label><input class="form-input" id="if-title" value="${v('title')}" placeholder="Es: MENTIS LIBERA"/></div>
+  <div class="form-group"><label class="form-label">Sottotitolo</label><input class="form-input" id="if-sub" value="${v('subtitle')}"/></div>
+  <div class="form-group"><label class="form-label">Descrizione</label><textarea class="form-textarea" id="if-desc">${v('description')}</textarea></div>
+  <div class="form-group" id="g-body"><label class="form-label">Testo completo (visibile solo se gratuito)</label><textarea class="form-textarea" id="if-body" style="height:140px;">${v('body')}</textarea></div>
+  <div class="form-group" id="g-file"><label class="form-label">Link al file (audio / PDF / immagine)</label><input class="form-input" id="if-file" value="${v('fileUrl')}" placeholder="https://… oppure files/nome.pdf"/><div class="form-hint">Per i file caricati nel progetto GitHub scrivi il percorso, es. <code>files/sigillo-1.png</code>. I contenuti a pagamento NON vanno qui: restano protetti in Systeme.io.</div></div>
+  <div class="form-group"><label class="form-label">Immagine di copertina (facoltativa)</label><input class="form-input" id="if-cover" value="${v('coverUrl')}" placeholder="https://… oppure files/copertina.jpg"/></div>
+  <div class="form-grid-2" id="g-buy">
+    <div class="form-group"><label class="form-label">Prezzo (CHF)</label><input class="form-input" id="if-price" value="${v('price')}" placeholder="50"/></div>
+    <div class="form-group"><label class="form-label">Link di acquisto (Systeme.io)</label><input class="form-input" id="if-buy" type="url" value="${esc(t.buyUrl||'')}" placeholder="https://…"/><div class="form-hint">Se è vuoto compare “Disponibile a breve”.</div></div>
+  </div>
+  <div class="form-grid-2">
+    <div class="form-group"><label class="form-label">Sistema nervoso (etichetta)</label><select class="form-input" id="if-sis">${selOpt('',t.sistema||'','— nessuno —')}${Object.keys(SISTEMI).map(k=>selOpt(k,t.sistema||'',SISTEMI[k])).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Categoria</label><select class="form-input" id="if-cat">${sez.categorie.map(k=>selOpt(k.id,cat.id,k.name)).join('')}</select></div>
+  </div>
+  <div id="g-audio"><div class="form-grid-3">
+    <div class="form-group"><label class="form-label">Durata</label><input class="form-input" id="if-dur" value="${v('duration')}" placeholder="1h 15 min"/></div>
+    <div class="form-group"><label class="form-label">Frequenze Hz</label><input class="form-input" id="if-hz" value="${v('hz')}" placeholder="7.83 – 14 Hz"/></div>
+    <div class="form-group"><label class="form-label">Differenziale</label><input class="form-input" id="if-df" value="${v('differential')}" placeholder="Theta-Alpha"/></div>
+  </div></div>
+  <details style="margin-bottom:16px;"><summary style="font-size:12px;font-weight:600;color:var(--teal);cursor:pointer;">Altri dettagli (facoltativi)</summary><div style="margin-top:12px;">
+    <div class="form-group"><label class="form-label">Presentazione breve</label><textarea class="form-textarea" id="if-pres" style="height:65px;">${v('presentation')}</textarea></div>
+    <div class="form-group"><label class="form-label">A chi è rivolto</label><textarea class="form-textarea" id="if-target" style="height:65px;">${v('target')}</textarea></div>
+    <div class="form-group"><label class="form-label">Punti chiave (uno per riga)</label><textarea class="form-textarea" id="if-ben">${esc((t.benefits||[]).join('\n'))}</textarea></div>
+    <div class="form-group"><label class="form-label">Parole chiave (virgola)</label><input class="form-input" id="if-tag" value="${esc((t.tags||[]).join(', '))}"/></div>
+  </div></details>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-primary" onclick="saveItem('${esc(eid||'')}')">${eid?'💾 Salva':'✅ Aggiungi'}</button><button class="btn btn-ghost" onclick="$id('treatForm').innerHTML=''">Annulla</button></div></div>`;
+  toggleItemFields();
+  $id('treatForm').scrollIntoView({behavior:'smooth'});
+}
+function toggleItemFields(){
+  const tp=$id('if-tipo').value,free=$id('if-acc').value==='free';
+  $id('g-audio').style.display=tp==='audio'?'':'none';
+  $id('g-body').style.display=(tp==='testo'&&free)?'':'none';
+  $id('g-file').style.display=(free&&tp!=='testo')?'':'none';
+  $id('g-buy').style.display=free?'none':'';
+}
+async function saveItem(eid){
+  const g=i=>$id(i).value.trim(),sez=getSez(),cat=getCat();
+  const title=g('if-title');if(!title){showNotif('⚠️ Inserisci il titolo','error');return;}
+  const tipo=g('if-tipo'),acc=g('if-acc'),file=g('if-file'),cover=g('if-cover'),buy=g('if-buy');
+  if((file&&!safeUrl(file))||(cover&&!safeUrl(cover))){showNotif('⚠️ Link file: usa https:// oppure un percorso come files/nome.pdf','error');return;}
+  if(buy&&!/^https:\/\/\S+\.\S+$/.test(buy)){showNotif('⚠️ Il link di acquisto deve iniziare con https://','error');return;}
+  const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+  const t={id:eid||newId('e'),tipo,title,subtitle:g('if-sub'),presentation:g('if-pres'),description:g('if-desc'),body:(tipo==='testo'&&acc==='free')?$id('if-body').value.trim():'',fileUrl:acc==='free'?file:'',coverUrl:cover,access:acc,price:acc==='paid'?g('if-price'):'',buyUrl:acc==='paid'?buy:'',sistema:g('if-sis'),hz:g('if-hz'),differential:g('if-df'),duration:g('if-dur'),target:g('if-target'),benefits:lines($id('if-ben').value),tags:g('if-tag').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)};
+  const destId=g('if-cat'),dest=sez.categorie.find(k=>k.id===destId)||cat;
+  const i=eid?cat.elementi.findIndex(x=>x.id===eid):-1;
+  if(i>=0&&dest===cat)cat.elementi[i]=t;else{if(i>=0)cat.elementi.splice(i,1);dest.elementi.push(t);}
+  await saveTreatments();showNotif(eid?'✅ Modificato!':'✅ Aggiunto!','success');renderTreatments();
+}
+function deleteItem(id){openModal('Elimina contenuto','Sei sicura di voler eliminare questo contenuto?',async()=>{const cat=getCat();cat.elementi=cat.elementi.filter(t=>t.id!==id);await saveTreatments();showNotif('🗑️ Eliminato','success');renderTreatments();});}
+
 // NAV
-const panelTitles={dashboard:'Dashboard',homepage:'Homepage',chisono:'Chi Sono',servizi:'Servizi',testimonianze:'Testimonianze',contatti:'Contatti',piani:'Piani e Prezzi',trattamenti:'Trattamenti',clienti:'Clienti',impostazioni:'Impostazioni'};
+const panelTitles={dashboard:'Dashboard',homepage:'Homepage',chisono:'Chi Sono',servizi:'Servizi',testimonianze:'Testimonianze',contatti:'Contatti',piani:'Piani e Prezzi',trattamenti:'Tracce e contenuti',clienti:'Clienti',impostazioni:'Impostazioni'};
 function showPanel(id){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
@@ -426,7 +588,7 @@ function showPanel(id){
   const nav=document.getElementById('nav-'+id);if(nav)nav.classList.add('active');
   document.getElementById('topbarTitle').textContent=panelTitles[id]||id;
   if(id==='dashboard')renderDashboard();
-  if(id==='trattamenti'){treatView='sectors';renderTreatments();}
+  if(id==='trattamenti'){treatView='sez';renderTreatments();}
   if(id==='testimonianze')renderTestimonianze();
   if(id==='servizi')renderServizi();
   if(id==='clienti')renderClienti();
@@ -445,12 +607,7 @@ async function renderDashboard(){
     document.getElementById('st-active').textContent=active;
     document.getElementById('clientiBadge').textContent=cs.size;
   }catch(e){}
-  const total=totalT();
-  document.getElementById('sectorStats').innerHTML=SECTORS.map(s=>{
-    const n=s.systems.reduce((m,sys)=>m+sys.treatments.length,0);
-    const pct=total>0?Math.round(n/total*100):0;
-    return`<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(0,0,0,0.04);"><span style="font-size:20px;width:28px;text-align:center;">${s.icon}</span><div style="flex:1;"><div style="font-size:13px;font-weight:600;color:var(--deep);margin-bottom:4px;">${s.name}</div><div style="height:6px;background:var(--warm);border-radius:4px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:${s.gradient};border-radius:4px;"></div></div></div><div style="font-size:12px;color:var(--teal);font-weight:700;width:36px;text-align:right;">${n}</div></div>`;
-  }).join('');
+  if(CAT)document.getElementById('sectorStats').innerHTML=CAT.sezioni.map(s=>`<div style="padding:10px 0;border-bottom:1px solid rgba(0,0,0,0.04);"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;"><span style="font-size:20px;">${esc(s.icon)}</span><div style="font-size:13px;font-weight:700;color:var(--deep);flex:1;">${esc(s.name)}</div><div style="font-size:12px;color:var(--teal);font-weight:700;">${countS(s)}</div></div>${s.categorie.map(k=>`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:2px 0 2px 30px;"><span>${esc(k.icon)} ${esc(k.name)}${k.soon&&!k.elementi.length?' <i style="color:var(--light);">(in arrivo)</i>':''}</span><span>${k.elementi.length}</span></div>`).join('')}</div>`).join('');
 }
 
 // PIANI E PREZZI
@@ -490,10 +647,10 @@ async function saveAzienda(){
 // HOMEPAGE
 async function loadHomepageForm(){
   const d=await fbLoad('homepage')||{};
-  document.getElementById('hp-badge').value=d.badge||'Trattamenti Bioenergetici';
+  document.getElementById('hp-badge').value=d.badge||'Ascolti guidati e supporto energetico';
   document.getElementById('hp-title').value=d.title||'Riequilibra la tua <em>energia cellulare</em>';
   document.getElementById('hp-text').value=d.text||'Frequenze, campo morfogenetico e informazione biologica al servizio del tuo benessere.';
-  document.getElementById('hp-btn1').value=d.btn1||'🛒 Esplora i Trattamenti';
+  document.getElementById('hp-btn1').value=d.btn1||'🎧 Esplora gli ascolti';
   document.getElementById('hp-btn2').value=d.btn2||'Chi Sono →';
 }
 async function saveHomepage(){
@@ -515,7 +672,7 @@ async function saveChiSono(){
 }
 
 // SERVIZI
-const defaultSrv=[{icon:'🧬',title:'Trattamenti per Persone',text:"Riequilibrio bioenergetico personalizzato attraverso frequenze mirate."},{icon:'🐾',title:'Trattamenti per Animali',text:"Supporto all'equilibrio energetico degli animali."},{icon:'🌾',title:'Trattamenti per Terreni',text:"Tecniche bioenergetiche per l'agricoltura."}];
+const defaultSrv=[{icon:'🧬',title:'Persone',text:"Ascolti guidati per il benessere di ogni giorno."},{icon:'🐾',title:'Animali',text:"Supporto energetico per i nostri amici animali."},{icon:'🌾',title:'Terreni e Ambienti',text:"Armonizzazione di terreni, case e luoghi."}];
 async function renderServizi(){
   const saved=await fbLoad('servizi');const list=(saved&&saved.items)?saved.items:defaultSrv;
   document.getElementById('serviziList').innerHTML=list.map((s,i)=>`<div style="border:1px solid var(--sand);border-radius:12px;padding:18px;margin-bottom:14px;"><div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--teal);margin-bottom:12px;">Servizio ${i+1}</div><div class="form-grid-3"><div class="form-group"><label class="form-label">Icona</label><input class="form-input" id="si-${i}" value="${s.icon}" style="font-size:20px;text-align:center;"/></div><div class="form-group" style="grid-column:span 2;"><label class="form-label">Titolo</label><input class="form-input" id="st-${i}" value="${s.title}"/></div></div><div class="form-group"><label class="form-label">Descrizione</label><textarea class="form-textarea" id="sd-${i}" style="height:70px;">${s.text}</textarea></div></div>`).join('');
@@ -540,7 +697,7 @@ async function renderTestimonianze(){
   }catch(e){document.getElementById('testiList').innerHTML='<div style="text-align:center;padding:20px;color:var(--red);">Errore caricamento</div>';}
 }
 function showAddTesti(id,text,author,role,stars){
-  document.getElementById('addTestiArea').innerHTML=`<div class="add-form-wrap"><div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--deep);margin-bottom:18px;">${id?'✏️ Modifica':'➕ Nuova'} Testimonianza</div><div class="form-group"><label class="form-label">Stelle</label><input type="number" class="form-input" id="ti-s" min="1" max="5" value="${stars||5}" style="width:80px;"/></div><div class="form-group"><label class="form-label">Testo</label><textarea class="form-textarea" id="ti-t">${text||''}</textarea></div><div class="form-grid-2"><div class="form-group"><label class="form-label">Nome autore</label><input class="form-input" id="ti-a" value="${author||''}" placeholder="Maria R."/></div><div class="form-group"><label class="form-label">Tipo trattamento</label><input class="form-input" id="ti-r" value="${role||''}" placeholder="Trattamento Persona"/></div></div><div style="display:flex;gap:10px;"><button class="btn btn-primary" onclick="saveTesti('${id||''}')">${id?'💾 Salva':'✅ Aggiungi'}</button><button class="btn btn-ghost" onclick="document.getElementById('addTestiArea').innerHTML='';renderTestimonianze()">Annulla</button></div></div>`;
+  document.getElementById('addTestiArea').innerHTML=`<div class="add-form-wrap"><div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--deep);margin-bottom:18px;">${id?'✏️ Modifica':'➕ Nuova'} Testimonianza</div><div class="form-group"><label class="form-label">Stelle</label><input type="number" class="form-input" id="ti-s" min="1" max="5" value="${stars||5}" style="width:80px;"/></div><div class="form-group"><label class="form-label">Testo</label><textarea class="form-textarea" id="ti-t">${text||''}</textarea></div><div class="form-grid-2"><div class="form-group"><label class="form-label">Nome autore</label><input class="form-input" id="ti-a" value="${author||''}" placeholder="Maria R."/></div><div class="form-group"><label class="form-label">Percorso / ascolto</label><input class="form-input" id="ti-r" value="${role||''}" placeholder="Ascolto per Persone"/></div></div><div style="display:flex;gap:10px;"><button class="btn btn-primary" onclick="saveTesti('${id||''}')">${id?'💾 Salva':'✅ Aggiungi'}</button><button class="btn btn-ghost" onclick="document.getElementById('addTestiArea').innerHTML='';renderTestimonianze()">Annulla</button></div></div>`;
   document.getElementById('addTestiArea').scrollIntoView({behavior:'smooth'});
 }
 async function saveTesti(eid){
@@ -556,7 +713,7 @@ async function loadContattiForm(){
   const d=await fbLoad('contatti')||{};
   document.getElementById('ct-email').value=d.email||'info@yumu.ch';
   document.getElementById('ct-phone').value=d.phone||'';
-  document.getElementById('ct-address').value=d.address||'Svizzera — Trattamenti a distanza';
+  document.getElementById('ct-address').value=d.address||'Svizzera — Percorsi a distanza';
   document.getElementById('ct-hours').value=d.hours||'Lun — Ven: 9:00 — 18:00';
 }
 async function saveContatti(){
@@ -595,61 +752,6 @@ async function renderClienti(){
   }catch(e){document.getElementById('clientiList').innerHTML='<div style="text-align:center;padding:20px;color:var(--red);">Errore caricamento clienti</div>';}
 }
 
-// TRATTAMENTI
-let treatView='sectors',curSector=null,curSystem=null;
-function renderTreatments(){
-  const bc=document.getElementById('treatBC');const c=document.getElementById('treatContent');
-  if(treatView==='sectors'){
-    bc.innerHTML='<span class="bc-current">Tutti i Settori</span>';
-    c.innerHTML=`<div class="card"><div class="card-title">🗂️ Seleziona Settore</div><div class="sector-grid">${SECTORS.map(s=>{const n=s.systems.reduce((m,sys)=>m+sys.treatments.length,0);return`<div class="sector-nav-card" onclick="openSector('${s.id}')"><div style="font-size:30px;margin-bottom:8px;">${s.icon}</div><div style="font-size:13px;font-weight:600;color:var(--deep);">${s.name}</div><div style="font-size:10px;color:var(--teal);margin-top:4px;font-weight:600;">${n} trattamenti</div></div>`;}).join('')}</div></div>`;
-  }else if(treatView==='systems'){
-    bc.innerHTML=`<span class="bc-link" onclick="treatView='sectors';renderTreatments();">Settori</span><span style="opacity:.4;margin:0 4px;">›</span><span class="bc-current">${curSector.icon} ${curSector.name}</span>`;
-    c.innerHTML=`<div class="card"><div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;"><span style="font-size:36px;">${curSector.icon}</span><div><div style="font-family:'Playfair Display',serif;font-size:22px;color:var(--deep);">${curSector.name}</div><div style="font-size:13px;color:var(--muted);">${curSector.description}</div></div></div>${curSector.systems.map(sys=>{const n=sys.treatments.length;return`<div class="system-list-item" onclick="openSystem('${sys.id}')"><div><div style="font-size:14px;font-weight:600;color:var(--deep);">${sys.name}</div><div style="font-size:11px;color:var(--teal);margin-top:2px;">${n?n+' trattamenti':'Nessun trattamento'}</div></div><div style="display:flex;align-items:center;gap:10px;">${n?`<span style="background:var(--warm);color:var(--teal);font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;">${n}</span>`:''}<span style="color:var(--teal);">›</span></div></div>`;}).join('')}</div>`;
-  }else if(treatView==='list'){
-    bc.innerHTML=`<span class="bc-link" onclick="treatView='sectors';renderTreatments();">Settori</span><span style="opacity:.4;margin:0 4px;">›</span><span class="bc-link" onclick="treatView='systems';renderTreatments();">${curSector.icon} ${curSector.name}</span><span style="opacity:.4;margin:0 4px;">›</span><span class="bc-current">${curSystem.name}</span>`;
-    renderTreatList(c);
-  }
-}
-function openSector(id){curSector=SECTORS.find(s=>s.id===id);treatView='systems';renderTreatments();}
-function openSystem(id){curSystem=curSector.systems.find(s=>s.id===id);treatView='list';renderTreatments();}
-function renderTreatList(c){
-  const list=curSystem.treatments;
-  c.innerHTML=`<div id="treatForm"></div><div class="card"><div class="card-title">${curSector.icon} ${curSystem.name}<button class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="showTreatForm()">➕ Aggiungi</button></div>${!list.length?`<div class="empty-state"><div style="font-size:48px;opacity:.4;">📋</div><div style="font-size:16px;font-weight:600;color:var(--deep);margin-top:14px;">Nessun trattamento</div></div>`:list.map(t=>`<div class="treat-row"><div style="width:44px;height:44px;min-width:44px;border-radius:10px;background:${curSector.gradient}22;display:flex;align-items:center;justify-content:center;font-size:20px;">${curSector.icon}</div><div style="flex:1;"><div style="font-size:14px;font-weight:600;color:var(--deep);">${t.name}</div><div style="font-size:11px;color:var(--light);">${t.subtitle||''} ${t.duration?'· '+t.duration:''}</div></div><div style="font-size:12px;color:var(--teal);font-weight:700;margin-right:12px;">${t.price?'CHF '+t.price:''}</div><div style="display:flex;gap:6px;"><button class="btn btn-secondary btn-sm" onclick="showTreatForm('${t.id}')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteTreat('${t.id}')">🗑️</button></div></div>`).join('')}</div>`;
-}
-function showTreatForm(eid){
-  const t=eid?curSystem.treatments.find(x=>x.id===eid):null;
-  document.getElementById('treatForm').innerHTML=`<div class="add-form-wrap"><div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--deep);margin-bottom:18px;">${t?'✏️ Modifica':'➕ Nuovo'} Trattamento</div>
-  <div class="form-group"><label class="form-label">Nome *</label><input class="form-input" id="tf-n" value="${t?t.name:''}" placeholder="Es: Riequilibrio Cervicale"/></div>
-  <div class="form-group"><label class="form-label">Sottotitolo</label><input class="form-input" id="tf-s" value="${t?t.subtitle||'':''}"/></div>
-  <div class="form-group"><label class="form-label">Presentazione (visibile al cliente)</label><textarea class="form-textarea" id="tf-p">${t?t.presentation||'':''}</textarea></div>
-  <div class="form-group"><label class="form-label">Descrizione Dettagliata</label><textarea class="form-textarea" id="tf-d">${t?t.description||'':''}</textarea></div>
-  <div class="form-group"><label class="form-label">A Chi è Rivolto</label><textarea class="form-textarea" id="tf-tg" style="height:65px;">${t?t.target||'':''}</textarea></div>
-  <div class="form-group"><label class="form-label">Benefici (uno per riga)</label><textarea class="form-textarea" id="tf-b">${t&&t.benefits?t.benefits.join('\n'):''}</textarea></div>
-  <div class="form-grid-2">
-    <div class="form-group"><label class="form-label">Frequenze Hz</label><input class="form-input" id="tf-hz" value="${t?t.hz||'':''}" placeholder="7.83 – 14 Hz"/></div>
-    <div class="form-group"><label class="form-label">Differenziale</label><input class="form-input" id="tf-df" value="${t?t.differential||'':''}" placeholder="Theta-Alpha"/></div>
-  </div>
-  <div class="form-grid-2">
-    <div class="form-group"><label class="form-label">Durata</label><input class="form-input" id="tf-du" value="${t?t.duration||'':''}" placeholder="45 min"/></div>
-    <div class="form-group"><label class="form-label">Prezzo (CHF) — per acquisto singolo</label><input class="form-input" id="tf-pr" value="${t?t.price||'':''}" placeholder="19.90"/></div>
-  </div>
-  <div class="form-group"><label class="form-label">Link di acquisto (Systeme.io)</label><input class="form-input" id="tf-bu" type="url" value="${t?(t.buyUrl||'').replace(/"/g,'&quot;'):''}" placeholder="https://..."/><div style="font-size:12px;color:var(--light);margin-top:4px;">Se è vuoto, sul sito compare "Disponibile a breve".</div></div>
-  <div class="form-group"><label class="form-label">Parole chiave (virgola)</label><input class="form-input" id="tf-tg2" value="${t&&t.tags?t.tags.join(', '):''}"/></div>
-  <div style="display:flex;gap:10px;flex-wrap:wrap;">
-    <button class="btn btn-primary" onclick="saveTreat('${eid||''}')">${t?'💾 Salva':'✅ Aggiungi'}</button>
-    <button class="btn btn-ghost" onclick="document.getElementById('treatForm').innerHTML='';renderTreatList(document.getElementById('treatContent'));">Annulla</button>
-  </div></div>`;
-  document.getElementById('treatForm').scrollIntoView({behavior:'smooth'});
-}
-async function saveTreat(eid){
-  const nm=document.getElementById('tf-n').value.trim();if(!nm){showNotif('⚠️ Inserisci il nome!','error');return;}
-  const bu=document.getElementById('tf-bu').value.trim();if(bu&&!/^https:\/\/\S+\.\S+$/.test(bu)){showNotif('⚠️ Il link deve iniziare con https://','error');return;}
-  const t={id:eid||'t_'+Date.now()+'_'+Math.random().toString(36).substr(2,4),name:nm,subtitle:document.getElementById('tf-s').value.trim(),presentation:document.getElementById('tf-p').value.trim(),description:document.getElementById('tf-d').value.trim(),target:document.getElementById('tf-tg').value.trim(),benefits:document.getElementById('tf-b').value.split('\n').map(b=>b.trim()).filter(b=>b),hz:document.getElementById('tf-hz').value.trim(),differential:document.getElementById('tf-df').value.trim(),duration:document.getElementById('tf-du').value.trim(),price:document.getElementById('tf-pr').value.trim(),buyUrl:bu,tags:document.getElementById('tf-tg2').value.split(',').map(t=>t.trim().toLowerCase()).filter(t=>t)};
-  if(eid){const i=curSystem.treatments.findIndex(x=>x.id===eid);if(i>=0)curSystem.treatments[i]=t;}else curSystem.treatments.push(t);
-  await saveTreatments();showNotif(eid?'✅ Modificato!':'✅ Aggiunto!','success');renderTreatList(document.getElementById('treatContent'));
-}
-function deleteTreat(id){openModal('Elimina Trattamento','Sei sicura di voler eliminare questo trattamento?',async()=>{curSystem.treatments=curSystem.treatments.filter(t=>t.id!==id);await saveTreatments();showNotif('🗑️ Eliminato','success');renderTreatList(document.getElementById('treatContent'));});}
-
 // IMPOSTAZIONI
 async function changePassword(){
   const o=$id('op').value,n=$id('np').value,n2=$id('np2').value,u=auth.currentUser;
@@ -662,7 +764,7 @@ async function changePassword(){
   showNotif('✅ Password cambiata!','success');
 }
 function confirmReset(type){
-  if(type==='treatments'){openModal('Elimina tutti i trattamenti','Eliminerà TUTTI i trattamenti da Firebase.',async()=>{SECTORS.forEach(s=>s.systems.forEach(sys=>sys.treatments=[]));await db.collection('site').doc('treatments').delete();updateBadge();showNotif('🗑️ Eliminati','success');renderDashboard();});}
+  if(type==='treatments'){openModal('Elimina tutti i contenuti','Eliminerà TUTTI i contenuti (sezioni, categorie, tracce, PDF, sigilli) da Firebase e riporterà le categorie di partenza.',async()=>{await db.collection('site').doc('treatments').delete();CAT=defaultCatalogo();catLoaded=true;updateBadge();showNotif('🗑️ Eliminati','success');renderDashboard();});}
   else{openModal('Reset completo','Eliminerà TUTTI i dati da Firebase. Sei assolutamente sicura?',async()=>{const s=await db.collection('site').get();for(const d of s.docs)await d.ref.delete();const t=await db.collection('testimonials').get();for(const d of t.docs)await d.ref.delete();showNotif('💥 Reset completato','success');location.reload();});}
 }
 
@@ -683,7 +785,9 @@ saveChiSono=guard(saveChiSono);
 saveServizi=guard(saveServizi);
 saveTesti=guard(saveTesti);
 saveContatti=guard(saveContatti);
-saveTreat=guard(saveTreat);
+saveSez=guard(saveSez);
+saveCat=guard(saveCat);
+saveItem=guard(saveItem);
 changePassword=guard(changePassword);
 </script>
 </body>
