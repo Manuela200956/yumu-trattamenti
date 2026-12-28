@@ -149,9 +149,9 @@ code{background:var(--warm);padding:1px 6px;border-radius:4px;font-size:11px;}
     </div>
     <div class="sidebar-section">
       <div class="sidebar-section-label">Shop & Vendite</div>
-      <button class="nav-item" onclick="showPanel('piani')" id="nav-piani"><span class="nav-icon">💰</span> Piani e Prezzi</button>
+      <button class="nav-item" onclick="showPanel('piani')" id="nav-piani" style="display:none"><span class="nav-icon">💰</span> Piani e Prezzi</button>
       <button class="nav-item" onclick="showPanel('trattamenti')" id="nav-trattamenti"><span class="nav-icon">💊</span> Trattamenti <span class="nav-badge" id="sidebarCount">0</span></button>
-      <button class="nav-item" onclick="showPanel('clienti')" id="nav-clienti"><span class="nav-icon">👥</span> Clienti <span class="nav-badge" id="clientiBadge">0</span></button>
+      <button class="nav-item" onclick="showPanel('clienti')" id="nav-clienti" style="display:none"><span class="nav-icon">👥</span> Clienti <span class="nav-badge" id="clientiBadge">0</span></button>
     </div>
     <div class="sidebar-section">
       <div class="sidebar-section-label">Sistema</div>
@@ -159,7 +159,6 @@ code{background:var(--warm);padding:1px 6px;border-radius:4px;font-size:11px;}
     </div>
     <div class="sidebar-footer">
       <a href="index.html" target="_blank" class="view-site-btn"><span>🌐</span> Visualizza Sito</a>
-      <a href="registrazione.html" target="_blank" class="view-site-btn" style="margin-top:4px;"><span>🛒</span> Pagina Acquisto</a>
       <button class="logout-btn" onclick="doLogout()"><span>🚪</span> Esci</button>
     </div>
   </aside>
@@ -185,11 +184,8 @@ code{background:var(--warm);padding:1px 6px;border-radius:4px;font-size:11px;}
         <div class="card">
           <div class="card-title">🚀 Azioni Rapide</div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;">
-            <button class="btn btn-secondary" onclick="showPanel('piani')">💰 Gestisci Prezzi</button>
             <button class="btn btn-secondary" onclick="showPanel('trattamenti')">➕ Aggiungi Trattamento</button>
-            <button class="btn btn-secondary" onclick="showPanel('clienti')">👥 Vedi Clienti</button>
             <button class="btn btn-secondary" onclick="showPanel('testimonianze')">💬 Nuova Testimonianza</button>
-            <a href="registrazione.html" target="_blank" class="btn btn-ghost" style="text-decoration:none;">🛒 Testa Acquisto</a>
           </div>
         </div>
       </div>
@@ -559,7 +555,7 @@ function deleteTesti(id){openModal('Elimina Testimonianza','Sei sicura?',async()
 async function loadContattiForm(){
   const d=await fbLoad('contatti')||{};
   document.getElementById('ct-email').value=d.email||'info@yumu.ch';
-  document.getElementById('ct-phone').value=d.phone||'+41 xx xxx xx xx';
+  document.getElementById('ct-phone').value=d.phone||'';
   document.getElementById('ct-address').value=d.address||'Svizzera — Trattamenti a distanza';
   document.getElementById('ct-hours').value=d.hours||'Lun — Ven: 9:00 — 18:00';
 }
@@ -637,6 +633,7 @@ function showTreatForm(eid){
     <div class="form-group"><label class="form-label">Durata</label><input class="form-input" id="tf-du" value="${t?t.duration||'':''}" placeholder="45 min"/></div>
     <div class="form-group"><label class="form-label">Prezzo (CHF) — per acquisto singolo</label><input class="form-input" id="tf-pr" value="${t?t.price||'':''}" placeholder="19.90"/></div>
   </div>
+  <div class="form-group"><label class="form-label">Link di acquisto (Systeme.io)</label><input class="form-input" id="tf-bu" type="url" value="${t?(t.buyUrl||'').replace(/"/g,'&quot;'):''}" placeholder="https://..."/><div style="font-size:12px;color:var(--light);margin-top:4px;">Se è vuoto, sul sito compare "Disponibile a breve".</div></div>
   <div class="form-group"><label class="form-label">Parole chiave (virgola)</label><input class="form-input" id="tf-tg2" value="${t&&t.tags?t.tags.join(', '):''}"/></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap;">
     <button class="btn btn-primary" onclick="saveTreat('${eid||''}')">${t?'💾 Salva':'✅ Aggiungi'}</button>
@@ -646,7 +643,8 @@ function showTreatForm(eid){
 }
 async function saveTreat(eid){
   const nm=document.getElementById('tf-n').value.trim();if(!nm){showNotif('⚠️ Inserisci il nome!','error');return;}
-  const t={id:eid||'t_'+Date.now()+'_'+Math.random().toString(36).substr(2,4),name:nm,subtitle:document.getElementById('tf-s').value.trim(),presentation:document.getElementById('tf-p').value.trim(),description:document.getElementById('tf-d').value.trim(),target:document.getElementById('tf-tg').value.trim(),benefits:document.getElementById('tf-b').value.split('\n').map(b=>b.trim()).filter(b=>b),hz:document.getElementById('tf-hz').value.trim(),differential:document.getElementById('tf-df').value.trim(),duration:document.getElementById('tf-du').value.trim(),price:document.getElementById('tf-pr').value.trim(),tags:document.getElementById('tf-tg2').value.split(',').map(t=>t.trim().toLowerCase()).filter(t=>t)};
+  const bu=document.getElementById('tf-bu').value.trim();if(bu&&!/^https:\/\/\S+\.\S+$/.test(bu)){showNotif('⚠️ Il link deve iniziare con https://','error');return;}
+  const t={id:eid||'t_'+Date.now()+'_'+Math.random().toString(36).substr(2,4),name:nm,subtitle:document.getElementById('tf-s').value.trim(),presentation:document.getElementById('tf-p').value.trim(),description:document.getElementById('tf-d').value.trim(),target:document.getElementById('tf-tg').value.trim(),benefits:document.getElementById('tf-b').value.split('\n').map(b=>b.trim()).filter(b=>b),hz:document.getElementById('tf-hz').value.trim(),differential:document.getElementById('tf-df').value.trim(),duration:document.getElementById('tf-du').value.trim(),price:document.getElementById('tf-pr').value.trim(),buyUrl:bu,tags:document.getElementById('tf-tg2').value.split(',').map(t=>t.trim().toLowerCase()).filter(t=>t)};
   if(eid){const i=curSystem.treatments.findIndex(x=>x.id===eid);if(i>=0)curSystem.treatments[i]=t;}else curSystem.treatments.push(t);
   await saveTreatments();showNotif(eid?'✅ Modificato!':'✅ Aggiunto!','success');renderTreatList(document.getElementById('treatContent'));
 }
