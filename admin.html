@@ -542,11 +542,7 @@ function showItemForm(eid){
     <div class="form-group"><label class="form-label">Sistema nervoso (etichetta)</label><select class="form-input" id="if-sis">${selOpt('',t.sistema||'','— nessuno —')}${Object.keys(SISTEMI).map(k=>selOpt(k,t.sistema||'',SISTEMI[k])).join('')}</select></div>
     <div class="form-group"><label class="form-label">Categoria</label><select class="form-input" id="if-cat">${sez.categorie.map(k=>selOpt(k.id,cat.id,k.name)).join('')}</select></div>
   </div>
-  <div id="g-audio"><div class="form-grid-3">
-    <div class="form-group"><label class="form-label">Durata</label><input class="form-input" id="if-dur" value="${v('duration')}" placeholder="1h 15 min"/></div>
-    <div class="form-group"><label class="form-label">Frequenze Hz</label><input class="form-input" id="if-hz" value="${v('hz')}" placeholder="7.83 – 14 Hz"/></div>
-    <div class="form-group"><label class="form-label">Differenziale</label><input class="form-input" id="if-df" value="${v('differential')}" placeholder="Theta-Alpha"/></div>
-  </div></div>
+  <div id="g-audio"><div class="form-group"><label class="form-label">Durata</label><input class="form-input" id="if-dur" value="${v('duration')}" placeholder="1h 15 min"/></div></div>
   <details style="margin-bottom:16px;"><summary style="font-size:12px;font-weight:600;color:var(--teal);cursor:pointer;">Altri dettagli (facoltativi)</summary><div style="margin-top:12px;">
     <div class="form-group"><label class="form-label">Presentazione breve</label><textarea class="form-textarea" id="if-pres" style="height:65px;">${v('presentation')}</textarea></div>
     <div class="form-group"><label class="form-label">A chi è rivolto</label><textarea class="form-textarea" id="if-target" style="height:65px;">${v('target')}</textarea></div>
@@ -571,7 +567,7 @@ async function saveItem(eid){
   if((file&&!safeUrl(file))||(cover&&!safeUrl(cover))){showNotif('⚠️ Link file: usa https:// oppure un percorso come files/nome.pdf','error');return;}
   if(buy&&!/^https:\/\/\S+\.\S+$/.test(buy)){showNotif('⚠️ Il link di acquisto deve iniziare con https://','error');return;}
   const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
-  const t={id:eid||newId('e'),tipo,title,subtitle:g('if-sub'),presentation:g('if-pres'),description:g('if-desc'),body:(tipo==='testo'&&acc==='free')?$id('if-body').value.trim():'',fileUrl:acc==='free'?file:'',coverUrl:cover,access:acc,price:acc==='paid'?g('if-price'):'',buyUrl:acc==='paid'?buy:'',sistema:g('if-sis'),hz:g('if-hz'),differential:g('if-df'),duration:g('if-dur'),target:g('if-target'),benefits:lines($id('if-ben').value),tags:g('if-tag').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)};
+  const t={id:eid||newId('e'),tipo,title,subtitle:g('if-sub'),presentation:g('if-pres'),description:g('if-desc'),body:(tipo==='testo'&&acc==='free')?$id('if-body').value.trim():'',fileUrl:acc==='free'?file:'',coverUrl:cover,access:acc,price:acc==='paid'?g('if-price'):'',buyUrl:acc==='paid'?buy:'',sistema:g('if-sis'),hz:'',differential:'',duration:g('if-dur'),target:g('if-target'),benefits:lines($id('if-ben').value),tags:g('if-tag').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)};
   const destId=g('if-cat'),dest=sez.categorie.find(k=>k.id===destId)||cat;
   const i=eid?cat.elementi.findIndex(x=>x.id===eid):-1;
   if(i>=0&&dest===cat)cat.elementi[i]=t;else{if(i>=0)cat.elementi.splice(i,1);dest.elementi.push(t);}
