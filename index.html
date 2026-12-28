@@ -53,6 +53,7 @@ footer{background:var(--white);border-top:1px solid rgba(0,0,0,.05);padding:40px
     <li><a onclick="goPage('home','about')">Chi Sono</a></li>
     <li><a onclick="goPage('home','services')">Servizi</a></li>
     <li><a onclick="goPage('shop')" id="nav-shop">Ascolti</a></li>
+    <li><a onclick="openSection('corsi')">Corsi</a></li>
     <li id="nav-testi" style="display:none"><a onclick="goPage('home','testimonials')">Testimonianze</a></li>
     <li><a onclick="goPage('home','contact')">Contatti</a></li>
   </ul>
@@ -173,10 +174,17 @@ const db = firebase.firestore();
 // ============================================
 // CATALOGO: Sezioni > Categorie > Contenuti
 // ============================================
-const TIPI={audio:{icon:'🎧',label:'Traccia audio'},pdf:{icon:'📄',label:'PDF informativo'},sigillo:{icon:'✴️',label:'Sigillo (immagine)'},testo:{icon:'📝',label:'Testo'}};
+const TIPI={corso:{icon:'🎬',label:'Video corso'},audio:{icon:'🎧',label:'Traccia audio'},pdf:{icon:'📄',label:'PDF informativo'},sigillo:{icon:'✴️',label:'Sigillo (immagine)'},testo:{icon:'📝',label:'Testo'}};
 const SISTEMI={centrale:'Sistema nervoso centrale',periferico:'Sistema nervoso periferico',autonomo:'Sistema nervoso autonomo'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function safeUrl(u){u=String(u||'').trim();if(!u)return '';if(/^https:\/\//i.test(u)){try{return new URL(u).href;}catch(e){return '';}}return /^(?!\/)[\w\-.\/%]+$/.test(u)?u:'';}
+function defaultCorsi(){return {id:'corsi',name:'Corsi',icon:'🎓',desc:'I miei video corsi',soon:true,richiesta:false,categorie:[{id:'tutti',name:'Tutti i corsi',icon:'🎓',desc:'',soon:true,elementi:[]}]};}
+function ensureCorsi(cat){if(!cat.sezioni.some(x=>x.id==='corsi'))cat.sezioni.push(defaultCorsi());return cat;}
+// Video di presentazione: solo YouTube o Vimeo -> indirizzo "embed" sicuro
+function embedUrl(u){u=String(u||'').trim();let m;
+  if((m=u.match(/^https:\/\/(?:www\.|m\.)?youtube\.com\/watch\?(?:[^#]*&)?v=([\w-]{6,20})/i))||(m=u.match(/^https:\/\/youtu\.be\/([\w-]{6,20})/i))||(m=u.match(/^https:\/\/(?:www\.)?youtube\.com\/(?:embed|shorts)\/([\w-]{6,20})/i)))return 'https://www.youtube-nocookie.com/embed/'+m[1];
+  if((m=u.match(/^https:\/\/(?:www\.)?vimeo\.com\/(\d{5,12})/i))||(m=u.match(/^https:\/\/player\.vimeo\.com\/video\/(\d{5,12})/i)))return 'https://player.vimeo.com/video/'+m[1];
+  return '';}
 function defaultCatalogo(){
   const c=(id,name,icon,desc,soon)=>({id,name,icon,desc,soon:!!soon,elementi:[]});
   return {sezioni:[
@@ -192,7 +200,8 @@ function defaultCatalogo(){
       c('crescita','Crescita interiore e meditazione','🧘','Per il proprio percorso interiore',true),
       c('fisico','Benessere fisico generico','🌿','Supporto di benessere generale',true)]},
     {id:'animali',name:'Animali',icon:'🐾',desc:'Supporto energetico per i nostri amici animali',soon:true,richiesta:false,categorie:[c('generale','Benessere generale','🐾','',true)]},
-    {id:'terreni',name:'Terreni e Ambienti',icon:'🌾',desc:'Armonizzazione di terreni, case e luoghi',soon:true,richiesta:true,categorie:[c('generale','Armonia dei luoghi','🌾','',true)]}
+    {id:'terreni',name:'Terreni e Ambienti',icon:'🌾',desc:'Armonizzazione di terreni, case e luoghi',soon:true,richiesta:true,categorie:[c('generale','Armonia dei luoghi','🌾','',true)]},
+    defaultCorsi()
   ]};
 }
 // Vecchi "trattamenti" -> nuova struttura (solo se il catalogo non è ancora stato salvato)
@@ -202,7 +211,7 @@ function fromLegacy(d){
   Object.keys(d||{}).forEach(k=>{
     if(!Array.isArray(d[k]))return;
     const dest=per.categorie.find(x=>x.id===(k.indexOf('sn-')===0?'mente':'fisico'));
-    d[k].forEach(t=>dest.elementi.push({id:t.id||('e_'+Math.random().toString(36).slice(2,8)),tipo:'audio',title:t.name||'',subtitle:t.subtitle||'',presentation:t.presentation||'',description:t.description||'',body:'',fileUrl:'',coverUrl:'',access:'paid',price:t.price||'',buyUrl:t.buyUrl||'',sistema:map[k]||'',hz:t.hz||'',differential:t.differential||'',duration:t.duration||'',target:t.target||'',benefits:t.benefits||[],tags:t.tags||[]}));
+    d[k].forEach(t=>dest.elementi.push({id:t.id||('e_'+Math.random().toString(36).slice(2,8)),tipo:'audio',title:t.name||'',subtitle:t.subtitle||'',presentation:t.presentation||'',description:t.description||'',body:'',fileUrl:'',coverUrl:'',access:'paid',price:t.price||'',buyUrl:t.buyUrl||'',sistema:map[k]||'',hz:t.hz||'',differential:t.differential||'',duration:t.duration||'',target:t.target||'',benefits:t.benefits||[],program:[],trailer:'',tags:t.tags||[]}));
   });
   return cat;
 }
@@ -223,7 +232,7 @@ async function loadFromFirebase() {
     const treatDoc = await db.collection('site').doc('treatments').get();
     const d0 = treatDoc.exists ? treatDoc.data() : {};
     CAT = (d0.catalogo && Array.isArray(d0.catalogo.sezioni)) ? d0.catalogo : fromLegacy(d0);
-    CAT.sezioni.forEach(sz=>{sz.categorie=sz.categorie||[];sz.categorie.forEach(k=>{k.elementi=k.elementi||[];});});
+    ensureCorsi(CAT);CAT.sezioni.forEach(sz=>{sz.categorie=sz.categorie||[];sz.categorie.forEach(k=>{k.elementi=k.elementi||[];});});
     rebuildAll();
     if(document.getElementById('page-shop').classList.contains('active'))renderShop();
 
@@ -312,7 +321,8 @@ function renderShop(){
   ({sez:renderSez,cats:renderCats,items:renderItems,detail:renderDetail})[shopView](c);
 }
 function go(v){shopView=v;renderShop();window.scrollTo({top:0});}
-function openSezById(id){curSezId=id;shopFilter={tipo:'',sistema:''};go('cats');}
+function openSezById(id){curSezId=id;shopFilter={tipo:'',sistema:''};const s=getSez();if(s&&s.id==='corsi'&&s.categorie.length===1){curCatId=s.categorie[0].id;go('items');}else go('cats');}
+function backFromItems(){const s=getSez();go(s&&s.id==='corsi'&&s.categorie.length===1?'sez':'cats');}
 function openSection(id){goPage('shop');openSezById(id);}
 function openSectionIdx(i){const s=CAT.sezioni[i];if(s)openSection(s.id);else goPage('shop');}
 function openCatById(id){curCatId=id;shopFilter={tipo:'',sistema:''};go('items');}
@@ -336,7 +346,7 @@ function chip(label,on,fn){return`<button onclick="${fn}" style="padding:7px 16p
 function priceTag(t){return t.access==='free'?'<span style="color:#059669;font-weight:700;">Gratis</span>':(t.price?'CHF '+esc(t.price):'A pagamento');}
 function renderItems(c){
   const s=getSez(),k=getCat();
-  let h=`<button class="shop-back" onclick="go('cats')">← ${esc(s.name)}</button><div style="margin-bottom:24px;"><div style="font-size:11px;color:var(--light);margin-bottom:6px;">${esc(s.icon)} ${esc(s.name)}</div><h2 style="font-family:'Playfair Display',serif;font-size:28px;color:var(--deep);margin:0;">${esc(k.icon)} ${esc(k.name)}</h2>${k.desc?`<p style="font-size:13px;color:var(--muted);margin-top:6px;">${esc(k.desc)}</p>`:''}</div>`;
+  let h=`<button class="shop-back" onclick="backFromItems()">← ${s.id==='corsi'&&s.categorie.length===1?'Tutte le sezioni':esc(s.name)}</button><div style="margin-bottom:24px;"><div style="font-size:11px;color:var(--light);margin-bottom:6px;">${esc(s.icon)} ${esc(s.name)}</div><h2 style="font-family:'Playfair Display',serif;font-size:28px;color:var(--deep);margin:0;">${esc(k.icon)} ${esc(k.name)}</h2>${k.desc?`<p style="font-size:13px;color:var(--muted);margin-top:6px;">${esc(k.desc)}</p>`:''}</div>`;
   const tipi=[...new Set(k.elementi.map(t=>t.tipo))],sis=[...new Set(k.elementi.map(t=>t.sistema).filter(Boolean))];
   if(tipi.length>1||sis.length){
     h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;">';
@@ -359,6 +369,13 @@ function renderDetail(c){
   let h=`<button class="shop-back" onclick="go('items')">← ${esc(k.name)}</button><div style="max-width:700px;margin:0 auto;">`;
   h+=`<div class="detail-section" style="text-align:center;padding:40px;"><div style="font-size:12px;color:var(--light);margin-bottom:8px;">${esc(s.icon)} ${esc(s.name)} → ${esc(k.name)}</div><div style="font-size:12px;color:var(--teal);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">${tp.icon} ${tp.label}</div><h1 style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--deep);margin:0;">${esc(t.title)}</h1>${t.subtitle?`<div style="font-size:15px;color:var(--muted);margin-top:6px;">${esc(t.subtitle)}</div>`:''}<div style="display:flex;justify-content:center;gap:24px;margin-top:20px;font-size:13px;color:var(--light);flex-wrap:wrap;">${t.duration?`<span>⏱ ${esc(t.duration)}</span>`:''}${t.sistema?`<span>◎ ${esc(SISTEMI[t.sistema]||'')}</span>`:''}</div></div>`;
   if(cov)h+=`<div class="detail-section" style="padding:0;overflow:hidden;"><img src="${esc(cov)}" alt="" style="width:100%;display:block;"></div>`;
+  if(t.tipo==='corso'){
+    const em=embedUrl(t.trailer);
+    if(em)h+=`<div class="detail-section" style="padding:0;overflow:hidden;"><div style="position:relative;padding-top:56.25%;"><iframe src="${esc(em)}" title="Presentazione del corso" loading="lazy" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe></div></div>`;
+    const ls=(t.lessons&&t.lessons.length)?t.lessons:(t.program||[]).map(x=>({title:x}));
+    if(t.unlock==='subito'||t.unlock==='drip'||t.unlockNote)h+=`<div class="detail-section"><h3>Accesso</h3><p style="font-size:14px;line-height:1.8;color:var(--muted);">${t.unlock==='subito'?'Tutte le lezioni sono disponibili subito dopo l\'acquisto.':(t.unlock==='drip'?'Le lezioni si sbloccano poco alla volta.':'')} ${esc(t.unlockNote||'')}</p></div>`;
+    if(ls.length)h+=`<div class="detail-section"><h3>Lezioni del corso</h3><div style="display:flex;flex-direction:column;gap:10px;">${ls.map((l,n)=>{const u=safeUrl(l.buyUrl),hu=/^https:/.test(u)?u:'';const btn=hu?`<a href="${esc(hu)}" style="padding:9px 18px;border-radius:12px;font-size:12px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;text-decoration:none;white-space:nowrap;">${l.free?'Guarda gratis':'Acquista'}</a>`:(l.free?'':'<span style="font-size:11px;color:var(--light);">presto</span>');return`<div class="benefit-item" style="align-items:flex-start;gap:12px;"><span style="color:var(--teal);font-weight:700;min-width:22px;">${n+1}</span><div style="flex:1;"><div style="font-weight:600;color:var(--deep);">${esc(l.title)}</div>${l.desc?`<div style="font-size:12px;color:var(--muted);margin-top:2px;">${esc(l.desc)}</div>`:''}</div><div style="text-align:right;display:flex;flex-direction:column;gap:6px;align-items:flex-end;"><span style="font-size:12px;font-weight:700;color:${l.free?'#059669':'var(--teal)'};">${l.free?'Gratis':(l.price?'CHF '+esc(l.price):'')}</span>${btn}</div></div>`;}).join('')}</div></div>`;
+  }
   if(free){
     if(t.tipo==='audio'&&file)h+=`<div class="detail-section" style="text-align:center;"><h3>Ascolta</h3><audio controls controlsList="nodownload" preload="none" src="${esc(file)}" style="width:100%;"></audio></div>`;
     else if(t.tipo==='pdf'&&file)h+=`<div class="detail-section" style="text-align:center;"><h3>Documento</h3><a href="${esc(file)}" target="_blank" rel="noopener" style="display:inline-block;padding:14px 30px;border-radius:14px;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;text-decoration:none;">📄 Apri il PDF</a></div>`;
@@ -372,9 +389,9 @@ function renderDetail(c){
   let act;
   if(s.richiesta)act=`<button onclick="requestInfo('${esc(t.title)}')" style="padding:14px 30px;border-radius:14px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;">Richiedi →</button>`;
   else if(free)act='';
-  else if(buy)act=`<a href="${esc(buy)}" style="padding:14px 30px;border-radius:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;text-decoration:none;">Acquista →</a>`;
+  else if(buy)act=`<a href="${esc(buy)}" style="padding:14px 30px;border-radius:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;text-decoration:none;">${t.tipo==='corso'?'Acquista il corso completo →':'Acquista →'}</a>`;
   else act=`<span style="padding:14px 30px;border-radius:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:var(--warm);color:var(--muted);">Disponibile a breve</span>`;
-  h+=`<div style="background:var(--white);border-radius:18px;padding:28px;border:1px solid var(--sand);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;"><div><div style="font-size:18px;font-weight:600;color:var(--deep);">${free?'Gratuito':(t.price?'CHF '+esc(t.price):'Prezzo da definire')}</div><div style="font-size:12px;color:var(--muted);">${(!free&&buy&&!s.richiesta)?'Pagamento sicuro su Systeme.io':''}</div></div><div style="display:flex;gap:12px;flex-wrap:wrap;"><button class="shop-back" onclick="go('items')" style="margin:0;">← Indietro</button>${act}</div></div></div>`;
+  h+=`<div style="background:var(--white);border-radius:18px;padding:28px;border:1px solid var(--sand);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;"><div><div style="font-size:18px;font-weight:600;color:var(--deep);">${free?'Gratuito':(t.price?(t.tipo==='corso'?'Corso completo: ':'')+'CHF '+esc(t.price):'Prezzo da definire')}</div><div style="font-size:12px;color:var(--muted);">${(!free&&buy&&!s.richiesta)?'Pagamento sicuro su Systeme.io':''}${t.payNote?`<div style="margin-top:4px;">${esc(t.payNote)}</div>`:''}</div></div><div style="display:flex;gap:12px;flex-wrap:wrap;"><button class="shop-back" onclick="go('items')" style="margin:0;">← Indietro</button>${act}</div></div></div>`;
   c.innerHTML=h;
 }
 function requestInfo(what){
