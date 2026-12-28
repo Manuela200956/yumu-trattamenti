@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
 <style>
 :root{--deep:#0d2b4e;--teal:#0891b2;--cyan:#22d3ee;--warm:#dff0ea;--sand:#d4e8e0;--text:#1e293b;--muted:#4a6b5d;--light:#7a9e8e;--sidebar-w:260px;--red:#ef4444;--green:#059669;}
 *{margin:0;padding:0;box-sizing:border-box;}body{font-family:'Outfit',sans-serif;color:var(--text);background:#f5f9f7;overflow-x:hidden;}
@@ -112,10 +113,11 @@ code{background:var(--warm);padding:1px 6px;border-radius:4px;font-size:11px;}
   <div class="login-box">
     <div class="login-logo">YUMU</div>
     <div class="login-sub">Pannello di Amministrazione</div>
-    <div class="login-error" id="loginError">Password errata. Riprova.</div>
-    <input type="password" id="loginPass" placeholder="Inserisci la password" onkeydown="if(event.key==='Enter')doLogin()"/>
-    <button class="login-btn" onclick="doLogin()">Accedi →</button>
-    <div class="login-hint">Password predefinita: yumu2026</div>
+    <div class="login-error" id="loginError"></div>
+    <input type="email" id="loginEmail" autocomplete="username" placeholder="La tua email" style="letter-spacing:0" onkeydown="if(event.key==='Enter')document.getElementById('loginPass').focus()"/>
+    <input type="password" id="loginPass" autocomplete="current-password" placeholder="La tua password" style="letter-spacing:0" onkeydown="if(event.key==='Enter')doLogin()"/>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">Accedi →</button>
+    <button type="button" onclick="resetPass()" style="margin-top:16px;background:none;border:none;color:#9fd8e6;font-family:inherit;font-size:13px;text-decoration:underline;cursor:pointer;">Password dimenticata?</button>
   </div>
 </div>
 <div class="notif" id="notif"></div>
@@ -353,6 +355,8 @@ code{background:var(--warm);padding:1px 6px;border-radius:4px;font-size:11px;}
 const firebaseConfig={apiKey:"AIzaSyAIgVtY9Tya43c2_cb5-YZgeNPZ7GRyZ3A",authDomain:"yumu-trattamenti.firebaseapp.com",projectId:"yumu-trattamenti",storageBucket:"yumu-trattamenti.firebasestorage.app",messagingSenderId:"774486584577",appId:"1:774486584577:web:3ad1278640ddf65a8b7f00"};
 firebase.initializeApp(firebaseConfig);
 const db=firebase.firestore();
+const auth=firebase.auth();
+const ADMIN_UID="tmWUwArBIlb9uLfWomLGiiAkpZt2";
 
 // SECTORS
 const SECTORS=[
@@ -372,9 +376,38 @@ const SECTORS=[
 ];
 
 // LOGIN
-function getPass(){return localStorage.getItem('yumu_admin_pass')||'yumu2026';}
-function doLogin(){if(document.getElementById('loginPass').value===getPass()){document.getElementById('loginScreen').style.display='none';document.getElementById('app').style.display='block';initApp();}else{const e=document.getElementById('loginError');e.style.display='block';setTimeout(()=>e.style.display='none',3000);}}
-function doLogout(){document.getElementById('app').style.display='none';document.getElementById('loginScreen').style.display='flex';document.getElementById('loginPass').value='';}
+const $id=i=>document.getElementById(i);
+function loginMsg(t,ok){const e=$id('loginError');e.textContent=t;e.style.display=t?'block':'none';e.style.color=ok?'#a7f3d0':'';}
+function authErr(e){
+  const c=(e&&e.code)||'';
+  if(c==='auth/network-request-failed')return 'Connessione assente. Riprova.';
+  if(c==='auth/too-many-requests')return 'Troppi tentativi. Aspetta qualche minuto e riprova.';
+  if(c==='auth/invalid-email')return 'Controlla la tua email: non è scritta bene.';
+  if(/wrong-password|user-not-found|invalid-credential|invalid-login|internal-error/.test(c))return 'Email o password errata. Riprova.';
+  return 'Accesso non riuscito ('+(c||'errore')+').';
+}
+async function doLogin(){
+  const m=$id('loginEmail').value.trim(),p=$id('loginPass').value;
+  if(!m||!p){loginMsg('Scrivi email e password.');return;}
+  const b=$id('loginBtn');b.disabled=true;b.textContent='Attendi...';loginMsg('');
+  try{await auth.signInWithEmailAndPassword(m,p);}catch(e){loginMsg(authErr(e));}
+  b.disabled=false;b.textContent='Accedi →';
+}
+async function resetPass(){
+  const m=$id('loginEmail').value.trim();
+  if(!m){loginMsg('Scrivi prima la tua email qui sotto.');return;}
+  try{await auth.sendPasswordResetEmail(m);loginMsg('Se l\'email è registrata, riceverai un messaggio per cambiare la password. Guarda anche nello spam.',true);}
+  catch(e){loginMsg(authErr(e));}
+}
+function doLogout(){auth.signOut();}
+auth.onAuthStateChanged(u=>{
+  if(u&&u.uid===ADMIN_UID){$id('loginPass').value='';loginMsg('');$id('loginScreen').style.display='none';$id('app').style.display='block';initApp();return;}
+  $id('app').style.display='none';$id('loginScreen').style.display='flex';$id('loginPass').value='';
+  if(u){loginMsg('Questo utente non può entrare nel pannello.');auth.signOut();}
+});
+// Avvisa sempre se un salvataggio non riesce
+function saveErr(e){console.error(e);showNotif((e&&e.code)==='permission-denied'?'⚠️ Non salvato: permesso negato':'⚠️ Operazione non riuscita. Riprova.','error');}
+function guard(f){return async function(...a){try{return await f.apply(this,a);}catch(e){saveErr(e);}};}
 
 // INIT
 async function initApp(){await loadTreatments();renderDashboard();loadAllForms();}
@@ -382,8 +415,9 @@ async function initApp(){await loadTreatments();renderDashboard();loadAllForms()
 // FIREBASE HELPERS
 async function fbSave(id,data){await db.collection('site').doc(id).set(data);}
 async function fbLoad(id){const d=await db.collection('site').doc(id).get();return d.exists?d.data():null;}
-async function loadTreatments(){try{const d=await fbLoad('treatments');if(d){SECTORS.forEach(s=>s.systems.forEach(sys=>{if(d[sys.id])sys.treatments=d[sys.id];}));}}catch(e){}updateBadge();}
-async function saveTreatments(){const d={};SECTORS.forEach(s=>s.systems.forEach(sys=>{if(sys.treatments.length)d[sys.id]=sys.treatments;}));await fbSave('treatments',d);updateBadge();}
+let treatLoaded=false;
+async function loadTreatments(){try{const d=await fbLoad('treatments');if(d){SECTORS.forEach(s=>s.systems.forEach(sys=>{if(d[sys.id])sys.treatments=d[sys.id];}));}treatLoaded=true;}catch(e){treatLoaded=false;showNotif('⚠️ Trattamenti non caricati: ricarica la pagina','error');}updateBadge();}
+async function saveTreatments(){if(!treatLoaded)throw new Error('Trattamenti non caricati');const d={};SECTORS.forEach(s=>s.systems.forEach(sys=>{if(sys.treatments.length)d[sys.id]=sys.treatments;}));try{await fbSave('treatments',d);}catch(e){SECTORS.forEach(s=>s.systems.forEach(sys=>sys.treatments=[]));await loadTreatments();throw e;}updateBadge();}
 function totalT(){return SECTORS.reduce((n,s)=>n+s.systems.reduce((m,sys)=>m+sys.treatments.length,0),0);}
 function updateBadge(){document.getElementById('sidebarCount').textContent=totalT();}
 
@@ -543,6 +577,7 @@ async function renderClienti(){
     const now=new Date();
     document.getElementById('clientiList').innerHTML=snap.docs.map(doc=>{
       const c={id:doc.id,...doc.data()};
+      for(const k in c)if(typeof c[k]==='string')c[k]=c[k].replace(/[&<>"']/g,x=>'&#'+x.charCodeAt(0)+';');
       const active=c.attivo&&new Date(c.scadenza)>now;
       const scadStr=c.scadenza?new Date(c.scadenza).toLocaleDateString('it-CH'):'—';
       const acquStr=c.dataAcquisto?new Date(c.dataAcquisto).toLocaleDateString('it-CH'):'—';
@@ -618,13 +653,14 @@ async function saveTreat(eid){
 function deleteTreat(id){openModal('Elimina Trattamento','Sei sicura di voler eliminare questo trattamento?',async()=>{curSystem.treatments=curSystem.treatments.filter(t=>t.id!==id);await saveTreatments();showNotif('🗑️ Eliminato','success');renderTreatList(document.getElementById('treatContent'));});}
 
 // IMPOSTAZIONI
-function changePassword(){
-  const o=document.getElementById('op').value,n=document.getElementById('np').value,n2=document.getElementById('np2').value;
-  if(o!==getPass()){showNotif('⚠️ Password attuale errata','error');return;}
-  if(n.length<6){showNotif('⚠️ Minimo 6 caratteri','error');return;}
+async function changePassword(){
+  const o=$id('op').value,n=$id('np').value,n2=$id('np2').value,u=auth.currentUser;
+  if(n.length<12){showNotif('⚠️ Minimo 12 caratteri','error');return;}
   if(n!==n2){showNotif('⚠️ Le password non coincidono','error');return;}
-  localStorage.setItem('yumu_admin_pass',n);
-  document.getElementById('op').value='';document.getElementById('np').value='';document.getElementById('np2').value='';
+  try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,o));}
+  catch(e){showNotif('⚠️ Password attuale errata','error');return;}
+  await u.updatePassword(n);
+  $id('op').value='';$id('np').value='';$id('np2').value='';
   showNotif('✅ Password cambiata!','success');
 }
 function confirmReset(type){
@@ -636,11 +672,21 @@ function confirmReset(type){
 let modalCB=null;
 function openModal(t,s,cb){document.getElementById('modalTitle').textContent=t;document.getElementById('modalSub').textContent=s;modalCB=cb;document.getElementById('modalOverlay').classList.add('open');}
 function closeModal(){document.getElementById('modalOverlay').classList.remove('open');modalCB=null;}
-document.getElementById('modalConfirmBtn').onclick=function(){closeModal();if(modalCB)modalCB();};
+document.getElementById('modalConfirmBtn').onclick=function(){const cb=modalCB;closeModal();if(cb)guard(cb)();};
 function showNotif(msg,type=''){const n=document.getElementById('notif');n.textContent=msg;n.className='notif show '+type;setTimeout(()=>n.className='notif',2800);}
 
 // LOAD ALL
 async function loadAllForms(){await Promise.all([loadHomepageForm(),loadChiSonoForm(),loadContattiForm(),loadPianiForm()]);}
+
+savePiani=guard(savePiani);
+saveAzienda=guard(saveAzienda);
+saveHomepage=guard(saveHomepage);
+saveChiSono=guard(saveChiSono);
+saveServizi=guard(saveServizi);
+saveTesti=guard(saveTesti);
+saveContatti=guard(saveContatti);
+saveTreat=guard(saveTreat);
+changePassword=guard(changePassword);
 </script>
 </body>
 </html>
