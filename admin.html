@@ -357,10 +357,17 @@ const ADMIN_UID="tmWUwArBIlb9uLfWomLGiiAkpZt2";
 // ============================================
 // CATALOGO: Sezioni > Categorie > Contenuti
 // ============================================
-const TIPI={audio:{icon:'🎧',label:'Traccia audio'},pdf:{icon:'📄',label:'PDF informativo'},sigillo:{icon:'✴️',label:'Sigillo (immagine)'},testo:{icon:'📝',label:'Testo'}};
+const TIPI={corso:{icon:'🎬',label:'Video corso'},audio:{icon:'🎧',label:'Traccia audio'},pdf:{icon:'📄',label:'PDF informativo'},sigillo:{icon:'✴️',label:'Sigillo (immagine)'},testo:{icon:'📝',label:'Testo'}};
 const SISTEMI={centrale:'Sistema nervoso centrale',periferico:'Sistema nervoso periferico',autonomo:'Sistema nervoso autonomo'};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function safeUrl(u){u=String(u||'').trim();if(!u)return '';if(/^https:\/\//i.test(u)){try{return new URL(u).href;}catch(e){return '';}}return /^(?!\/)[\w\-.\/%]+$/.test(u)?u:'';}
+function defaultCorsi(){return {id:'corsi',name:'Corsi',icon:'🎓',desc:'I miei video corsi',soon:true,richiesta:false,categorie:[{id:'tutti',name:'Tutti i corsi',icon:'🎓',desc:'',soon:true,elementi:[]}]};}
+function ensureCorsi(cat){if(!cat.sezioni.some(x=>x.id==='corsi'))cat.sezioni.push(defaultCorsi());return cat;}
+// Video di presentazione: solo YouTube o Vimeo -> indirizzo "embed" sicuro
+function embedUrl(u){u=String(u||'').trim();let m;
+  if((m=u.match(/^https:\/\/(?:www\.|m\.)?youtube\.com\/watch\?(?:[^#]*&)?v=([\w-]{6,20})/i))||(m=u.match(/^https:\/\/youtu\.be\/([\w-]{6,20})/i))||(m=u.match(/^https:\/\/(?:www\.)?youtube\.com\/(?:embed|shorts)\/([\w-]{6,20})/i)))return 'https://www.youtube-nocookie.com/embed/'+m[1];
+  if((m=u.match(/^https:\/\/(?:www\.)?vimeo\.com\/(\d{5,12})/i))||(m=u.match(/^https:\/\/player\.vimeo\.com\/video\/(\d{5,12})/i)))return 'https://player.vimeo.com/video/'+m[1];
+  return '';}
 function defaultCatalogo(){
   const c=(id,name,icon,desc,soon)=>({id,name,icon,desc,soon:!!soon,elementi:[]});
   return {sezioni:[
@@ -376,7 +383,8 @@ function defaultCatalogo(){
       c('crescita','Crescita interiore e meditazione','🧘','Per il proprio percorso interiore',true),
       c('fisico','Benessere fisico generico','🌿','Supporto di benessere generale',true)]},
     {id:'animali',name:'Animali',icon:'🐾',desc:'Supporto energetico per i nostri amici animali',soon:true,richiesta:false,categorie:[c('generale','Benessere generale','🐾','',true)]},
-    {id:'terreni',name:'Terreni e Ambienti',icon:'🌾',desc:'Armonizzazione di terreni, case e luoghi',soon:true,richiesta:true,categorie:[c('generale','Armonia dei luoghi','🌾','',true)]}
+    {id:'terreni',name:'Terreni e Ambienti',icon:'🌾',desc:'Armonizzazione di terreni, case e luoghi',soon:true,richiesta:true,categorie:[c('generale','Armonia dei luoghi','🌾','',true)]},
+    defaultCorsi()
   ]};
 }
 // Vecchi "trattamenti" -> nuova struttura (solo se il catalogo non è ancora stato salvato)
@@ -386,7 +394,7 @@ function fromLegacy(d){
   Object.keys(d||{}).forEach(k=>{
     if(!Array.isArray(d[k]))return;
     const dest=per.categorie.find(x=>x.id===(k.indexOf('sn-')===0?'mente':'fisico'));
-    d[k].forEach(t=>dest.elementi.push({id:t.id||('e_'+Math.random().toString(36).slice(2,8)),tipo:'audio',title:t.name||'',subtitle:t.subtitle||'',presentation:t.presentation||'',description:t.description||'',body:'',fileUrl:'',coverUrl:'',access:'paid',price:t.price||'',buyUrl:t.buyUrl||'',sistema:map[k]||'',hz:t.hz||'',differential:t.differential||'',duration:t.duration||'',target:t.target||'',benefits:t.benefits||[],tags:t.tags||[]}));
+    d[k].forEach(t=>dest.elementi.push({id:t.id||('e_'+Math.random().toString(36).slice(2,8)),tipo:'audio',title:t.name||'',subtitle:t.subtitle||'',presentation:t.presentation||'',description:t.description||'',body:'',fileUrl:'',coverUrl:'',access:'paid',price:t.price||'',buyUrl:t.buyUrl||'',sistema:map[k]||'',hz:t.hz||'',differential:t.differential||'',duration:t.duration||'',target:t.target||'',benefits:t.benefits||[],program:[],trailer:'',tags:t.tags||[]}));
   });
   return cat;
 }
@@ -438,7 +446,7 @@ const getCat=()=>{const s=getSez();return s&&s.categorie.find(c=>c.id===curCatId
 const countS=s=>s.categorie.reduce((n,c)=>n+c.elementi.length,0);
 async function loadTreatments(){
   try{const d=await fbLoad('treatments')||{};CAT=(d.catalogo&&Array.isArray(d.catalogo.sezioni))?d.catalogo:fromLegacy(d);
-    CAT.sezioni.forEach(s=>{s.categorie=s.categorie||[];s.categorie.forEach(c=>{c.elementi=c.elementi||[];});});catLoaded=true;}
+    ensureCorsi(CAT);CAT.sezioni.forEach(s=>{s.categorie=s.categorie||[];s.categorie.forEach(c=>{c.elementi=c.elementi||[];});});catLoaded=true;}
   catch(e){catLoaded=false;CAT=CAT||defaultCatalogo();showNotif('⚠️ Contenuti non caricati: ricarica la pagina','error');}
   updateBadge();
 }
@@ -521,7 +529,7 @@ function renderItems(c){
 function selOpt(v,cur,label){return`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(label)}</option>`;}
 function showItemForm(eid){
   const sez=getSez(),cat=getCat();
-  const t=eid?cat.elementi.find(x=>x.id===eid):{};
+  const t=eid?cat.elementi.find(x=>x.id===eid):(sez.id==='corsi'?{tipo:'corso'}:{});
   const v=k=>esc(t[k]||'');
   $id('treatForm').innerHTML=`<div class="add-form-wrap"><div style="font-family:'Playfair Display',serif;font-size:18px;color:var(--deep);margin-bottom:18px;">${eid?'✏️ Modifica':'➕ Nuovo'} contenuto</div>
   <div class="form-grid-2">
@@ -535,14 +543,18 @@ function showItemForm(eid){
   <div class="form-group" id="g-file"><label class="form-label">Link al file (audio / PDF / immagine)</label><input class="form-input" id="if-file" value="${v('fileUrl')}" placeholder="https://… oppure files/nome.pdf"/><div class="form-hint">Per i file caricati nel progetto GitHub scrivi il percorso, es. <code>files/sigillo-1.png</code>. I contenuti a pagamento NON vanno qui: restano protetti in Systeme.io.</div></div>
   <div class="form-group"><label class="form-label">Immagine di copertina (facoltativa)</label><input class="form-input" id="if-cover" value="${v('coverUrl')}" placeholder="https://… oppure files/copertina.jpg"/></div>
   <div class="form-grid-2" id="g-buy">
-    <div class="form-group"><label class="form-label">Prezzo (CHF)</label><input class="form-input" id="if-price" value="${v('price')}" placeholder="50"/></div>
+    <div class="form-group"><label class="form-label">Prezzo (CHF) — per un corso: prezzo del corso completo</label><input class="form-input" id="if-price" value="${v('price')}" placeholder="50"/></div>
     <div class="form-group"><label class="form-label">Link di acquisto (Systeme.io)</label><input class="form-input" id="if-buy" type="url" value="${esc(t.buyUrl||'')}" placeholder="https://…"/><div class="form-hint">Se è vuoto compare “Disponibile a breve”.</div></div>
   </div>
   <div class="form-grid-2">
     <div class="form-group"><label class="form-label">Sistema nervoso (etichetta)</label><select class="form-input" id="if-sis">${selOpt('',t.sistema||'','— nessuno —')}${Object.keys(SISTEMI).map(k=>selOpt(k,t.sistema||'',SISTEMI[k])).join('')}</select></div>
     <div class="form-group"><label class="form-label">Categoria</label><select class="form-input" id="if-cat">${sez.categorie.map(k=>selOpt(k.id,cat.id,k.name)).join('')}</select></div>
   </div>
-  <div id="g-audio"><div class="form-group"><label class="form-label">Durata</label><input class="form-input" id="if-dur" value="${v('duration')}" placeholder="1h 15 min"/></div></div>
+  <div id="g-corso"><div class="form-group"><label class="form-label">Video di presentazione (gratuito, facoltativo)</label><input class="form-input" id="if-trailer" value="${v('trailer')}" placeholder="https://www.youtube.com/watch?v=… oppure https://vimeo.com/…"/><div class="form-hint">Solo il video di presentazione. Le lezioni del corso restano protette su Systeme.io.</div></div><div class="form-group"><label class="form-label">Lezioni del corso</label><div class="form-hint" style="margin:0 0 8px;">Ogni lezione ha il suo prezzo e il suo link di acquisto Systeme.io. Se una lezione è gratuita, spunta “Gratis”. Il prezzo e il link del <b>corso completo</b> sono più in basso.</div><div id="les-list"></div><button type="button" class="btn btn-secondary btn-sm" onclick="addLessonRow()">➕ Aggiungi lezione</button></div>
+  <div class="form-grid-2"><div class="form-group"><label class="form-label">Come si sbloccano le lezioni</label><select class="form-input" id="if-unlock">${selOpt('',t.unlock||'','— non indicare —')}${selOpt('subito',t.unlock||'','Tutte subito dopo l\'acquisto')}${selOpt('drip',t.unlock||'','Poco alla volta')}</select></div><div class="form-group"><label class="form-label">Nota sullo sblocco (facoltativa)</label><input class="form-input" id="if-unlocknote" value="${v('unlockNote')}" placeholder="Es: una lezione ogni 7 giorni"/></div></div>
+  <div class="form-group"><label class="form-label">Nota sul pagamento (facoltativa)</label><input class="form-input" id="if-paynote" value="${v('payNote')}" placeholder="Es: disponibile anche in 3 rate"/></div>
+  </div>
+  <div id="g-audio"><div class="form-group"><label class="form-label">Durata (es. 1h 15 min, oppure 6 ore di video)</label><input class="form-input" id="if-dur" value="${v('duration')}" placeholder="1h 15 min"/></div></div>
   <details style="margin-bottom:16px;"><summary style="font-size:12px;font-weight:600;color:var(--teal);cursor:pointer;">Altri dettagli (facoltativi)</summary><div style="margin-top:12px;">
     <div class="form-group"><label class="form-label">Presentazione breve</label><textarea class="form-textarea" id="if-pres" style="height:65px;">${v('presentation')}</textarea></div>
     <div class="form-group"><label class="form-label">A chi è rivolto</label><textarea class="form-textarea" id="if-target" style="height:65px;">${v('target')}</textarea></div>
@@ -550,14 +562,21 @@ function showItemForm(eid){
     <div class="form-group"><label class="form-label">Parole chiave (virgola)</label><input class="form-input" id="if-tag" value="${esc((t.tags||[]).join(', '))}"/></div>
   </div></details>
   <div style="display:flex;gap:10px;flex-wrap:wrap;"><button class="btn btn-primary" onclick="saveItem('${esc(eid||'')}')">${eid?'💾 Salva':'✅ Aggiungi'}</button><button class="btn btn-ghost" onclick="$id('treatForm').innerHTML=''">Annulla</button></div></div>`;
+  (t.lessons&&t.lessons.length?t.lessons:(t.program||[]).map(x=>({title:x}))).forEach(addLessonRow);
   toggleItemFields();
   $id('treatForm').scrollIntoView({behavior:'smooth'});
 }
+function addLessonRow(l){
+  l=l||{};const d=document.createElement('div');d.className='les-row';d.style.cssText='border:1px solid var(--sand);border-radius:12px;padding:12px;margin-bottom:10px;background:#fbfefd;';
+  d.innerHTML=`<div class="form-grid-2"><div class="form-group"><label class="form-label">Titolo lezione</label><input class="form-input les-t" value="${esc(l.title||'')}"/></div><div class="form-group"><label class="form-label">Prezzo (CHF)</label><input class="form-input les-p" value="${esc(l.price||'')}" placeholder="Vuoto se gratis"/></div></div><div class="form-group"><label class="form-label">Descrizione breve</label><input class="form-input les-d" value="${esc(l.desc||'')}"/></div><div class="form-group"><label class="form-label">Link (acquisto, o lezione gratuita) su Systeme.io</label><input class="form-input les-u" value="${esc(l.buyUrl||'')}" placeholder="https://…"/></div><div style="display:flex;justify-content:space-between;align-items:center;"><label style="font-size:13px;"><input type="checkbox" class="les-f" ${l.free?'checked':''}/> Gratis</label><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.les-row').remove()">🗑️ Togli</button></div>`;
+  $id('les-list').appendChild(d);
+}
 function toggleItemFields(){
   const tp=$id('if-tipo').value,free=$id('if-acc').value==='free';
-  $id('g-audio').style.display=tp==='audio'?'':'none';
+  $id('g-audio').style.display=(tp==='audio'||tp==='corso')?'':'none';
   $id('g-body').style.display=(tp==='testo'&&free)?'':'none';
-  $id('g-file').style.display=(free&&tp!=='testo')?'':'none';
+  $id('g-file').style.display=(free&&tp!=='testo'&&tp!=='corso')?'':'none';
+  $id('g-corso').style.display=tp==='corso'?'':'none';
   $id('g-buy').style.display=free?'none':'';
 }
 async function saveItem(eid){
@@ -566,8 +585,12 @@ async function saveItem(eid){
   const tipo=g('if-tipo'),acc=g('if-acc'),file=g('if-file'),cover=g('if-cover'),buy=g('if-buy');
   if((file&&!safeUrl(file))||(cover&&!safeUrl(cover))){showNotif('⚠️ Link file: usa https:// oppure un percorso come files/nome.pdf','error');return;}
   if(buy&&!/^https:\/\/\S+\.\S+$/.test(buy)){showNotif('⚠️ Il link di acquisto deve iniziare con https://','error');return;}
+  if(tipo==='corso'&&g('if-trailer')&&!embedUrl(g('if-trailer'))){showNotif('⚠️ Il video deve essere un link YouTube o Vimeo (https://…)','error');return;}
+  const lessons=[];let badUrl=false;
+  if(tipo==='corso')document.querySelectorAll('#les-list .les-row').forEach(r=>{const q=c=>r.querySelector(c).value.trim();const ti=q('.les-t');if(!ti)return;const u=q('.les-u');if(u&&!/^https:\/\/\S+\.\S+$/.test(u))badUrl=true;const fr=r.querySelector('.les-f').checked;lessons.push({title:ti,desc:q('.les-d'),price:fr?'':q('.les-p'),buyUrl:u,free:fr});});
+  if(badUrl){showNotif('⚠️ I link delle lezioni devono iniziare con https://','error');return;}
   const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
-  const t={id:eid||newId('e'),tipo,title,subtitle:g('if-sub'),presentation:g('if-pres'),description:g('if-desc'),body:(tipo==='testo'&&acc==='free')?$id('if-body').value.trim():'',fileUrl:acc==='free'?file:'',coverUrl:cover,access:acc,price:acc==='paid'?g('if-price'):'',buyUrl:acc==='paid'?buy:'',sistema:g('if-sis'),hz:'',differential:'',duration:g('if-dur'),target:g('if-target'),benefits:lines($id('if-ben').value),tags:g('if-tag').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)};
+  const t={id:eid||newId('e'),tipo,title,subtitle:g('if-sub'),presentation:g('if-pres'),description:g('if-desc'),body:(tipo==='testo'&&acc==='free')?$id('if-body').value.trim():'',fileUrl:acc==='free'?file:'',coverUrl:cover,access:acc,price:acc==='paid'?g('if-price'):'',buyUrl:acc==='paid'?buy:'',sistema:g('if-sis'),hz:'',differential:'',duration:g('if-dur'),target:g('if-target'),benefits:lines($id('if-ben').value),trailer:tipo==='corso'?g('if-trailer'):'',program:[],lessons:lessons,unlock:tipo==='corso'?g('if-unlock'):'',unlockNote:tipo==='corso'?g('if-unlocknote'):'',payNote:tipo==='corso'?g('if-paynote'):'',tags:g('if-tag').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)};
   const destId=g('if-cat'),dest=sez.categorie.find(k=>k.id===destId)||cat;
   const i=eid?cat.elementi.findIndex(x=>x.id===eid):-1;
   if(i>=0&&dest===cat)cat.elementi[i]=t;else{if(i>=0)cat.elementi.splice(i,1);dest.elementi.push(t);}
