@@ -117,7 +117,7 @@ footer{background:var(--white);border-top:1px solid rgba(0,0,0,.05);padding:40px
       <div class="contact-info fade-in">
         <div class="contact-item"><div class="contact-icon">📧</div><div><h4>Email</h4><p id="ed-email">info@yumu.ch</p></div></div>
         <div class="contact-item" id="ct-phone-row" style="display:none"><div class="contact-icon">📱</div><div><h4>Telefono</h4><p id="ed-phone"></p></div></div>
-        <div class="contact-item"><div class="contact-icon">📍</div><div><h4>Sede</h4><p id="ed-address">Svizzera — Percorsi a distanza</p></div></div>
+        <div class="contact-item"><div class="contact-icon">📍</div><div><h4>Sede</h4><p id="ed-address">Svizzera — Trattamenti a distanza</p></div></div>
         <div class="contact-item"><div class="contact-icon">⏰</div><div><h4>Orari</h4><p id="ed-hours">Lun — Ven: 9:00 — 18:00</p></div></div>
       </div>
       <div class="form fade-in">
@@ -389,9 +389,10 @@ function renderDetail(c){
   let act;
   if(s.richiesta)act=`<button onclick="requestInfo('${esc(t.title)}')" style="padding:14px 30px;border-radius:14px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;">Richiedi →</button>`;
   else if(free)act='';
+  else if(t.tipo==='audio'&&t.storagePath&&parseFloat(String(t.price).replace(',','.'))>0)act=`<button id="pay-chf" onclick="pagaCon('${esc(t.id)}','chf')" style="padding:14px 26px;border-radius:14px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;">Paga ${esc(t.price)} CHF</button><button id="pay-eur" onclick="pagaCon('${esc(t.id)}','eur')" style="padding:14px 26px;border-radius:14px;border:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--blue),var(--teal));color:white;">Paga ${esc(t.price)} €</button>`;
   else if(buy)act=`<a href="${esc(buy)}" style="padding:14px 30px;border-radius:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:white;text-decoration:none;">${t.tipo==='corso'?'Acquista il corso completo →':'Acquista →'}</a>`;
   else act=`<span style="padding:14px 30px;border-radius:14px;font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;background:var(--warm);color:var(--muted);">Disponibile a breve</span>`;
-  h+=`<div style="background:var(--white);border-radius:18px;padding:28px;border:1px solid var(--sand);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;"><div><div style="font-size:18px;font-weight:600;color:var(--deep);">${free?'Gratuito':(t.price?(t.tipo==='corso'?'Corso completo: ':'')+'CHF '+esc(t.price):'Prezzo da definire')}</div><div style="font-size:12px;color:var(--muted);">${(!free&&buy&&!s.richiesta)?'Pagamento sicuro su Systeme.io':''}${t.payNote?`<div style="margin-top:4px;">${esc(t.payNote)}</div>`:''}</div></div><div style="display:flex;gap:12px;flex-wrap:wrap;"><button class="shop-back" onclick="go('items')" style="margin:0;">← Indietro</button>${act}</div></div></div>`;
+  h+=`<div style="background:var(--white);border-radius:18px;padding:28px;border:1px solid var(--sand);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;"><div><div style="font-size:18px;font-weight:600;color:var(--deep);">${free?'Gratuito':(t.price?(t.tipo==='corso'?'Corso completo: ':'')+'CHF '+esc(t.price):'Prezzo da definire')}</div><div style="font-size:12px;color:var(--muted);">${(!free&&!s.richiesta)?((t.tipo==='audio'&&t.storagePath)?'Pagamento sicuro con carta tramite Stripe. Dopo il pagamento ricevi l\'accesso all\'ascolto per 6 mesi. <a href="ascolto.html" style="color:var(--teal);">Hai già acquistato? Vai all\'ascolto</a>':(buy?'Pagamento sicuro su Systeme.io':'')):''}${t.payNote?`<div style="margin-top:4px;">${esc(t.payNote)}</div>`:''}</div></div><div style="display:flex;gap:12px;flex-wrap:wrap;"><button class="shop-back" onclick="go('items')" style="margin:0;">← Indietro</button>${act}</div></div></div>`;
   c.innerHTML=h;
 }
 function requestInfo(what){
@@ -408,6 +409,23 @@ function doSearch(){
   const r=ALL.filter(t=>[t.title,t.subtitle,t.description,t.catName,t.sezName].join(' ').toLowerCase().includes(q)||(t.tags||[]).some(tag=>tag.includes(q)));
   dd.innerHTML=r.length===0?'<div style="padding:24px;text-align:center;color:var(--light);">Nessun risultato</div>':r.map(t=>`<div class="search-item" onclick="clearSearch();openItemById('${esc(t.id)}');"><span style="font-size:22px;">${(TIPI[t.tipo]||TIPI.audio).icon}</span><div><div style="font-size:14px;font-weight:600;">${esc(t.title)}</div><div style="font-size:11px;color:var(--light);">${esc(t.sezName)} → ${esc(t.catName)}</div></div><div style="margin-left:auto;font-size:11px;color:var(--teal);font-weight:600;">DETTAGLI →</div></div>`).join('');
   dd.classList.add('active');
+}
+
+
+// PAGAMENTO CON STRIPE
+const YUMU_API='https://yumu-api-774486584577.europe-west6.run.app';
+async function pagaCon(id,cur){
+  const bs=[document.getElementById('pay-chf'),document.getElementById('pay-eur')];
+  bs.forEach(b=>{if(b){b.disabled=true;b.style.opacity='.6';}});
+  try{
+    const r=await fetch(YUMU_API+'/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({itemId:id,currency:cur})});
+    const d=await r.json();
+    if(!r.ok||!d.url)throw new Error(d.errore||'Errore');
+    location.href=d.url;
+  }catch(e){
+    alert('Non è stato possibile aprire il pagamento. Riprova tra poco.');
+    bs.forEach(b=>{if(b){b.disabled=false;b.style.opacity='1';}});
+  }
 }
 
 // ACQUISTO: solo link https inseriti dal pannello
