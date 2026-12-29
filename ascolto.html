@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>YUMU — Area ascolto</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<style>
+:root{--teal:#0891b2;--blue:#1565a8;--deep:#0c2d48;--muted:#4b6478;--light:#8aa0b2;--sand:#dfe8ee;--warm:#f3f7f9;--white:#fff;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--warm);color:var(--deep);min-height:100vh;line-height:1.6}
+header{background:#fff;border-bottom:1px solid var(--sand);padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+header a{font-family:'Playfair Display',serif;font-size:22px;color:var(--deep);text-decoration:none;letter-spacing:2px}
+header a.s{font-family:'Outfit',sans-serif;font-size:13px;letter-spacing:0;color:var(--teal)}
+main{max-width:720px;margin:32px auto;padding:0 18px 60px}
+.box{background:#fff;border:1px solid var(--sand);border-radius:18px;padding:28px;margin-bottom:18px}
+h1{font-family:'Playfair Display',serif;font-size:28px;margin-bottom:8px}
+h2{font-size:16px;margin-bottom:10px}
+p{font-size:14px;color:var(--muted)}
+input[type=email]{width:100%;padding:14px;border:1px solid var(--sand);border-radius:12px;font-size:15px;font-family:inherit;margin:14px 0}
+button,.btn{display:inline-block;padding:14px 28px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;text-decoration:none}
+button:disabled{opacity:.6;cursor:default}
+.btn2{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+.msg{padding:14px 16px;border-radius:12px;font-size:14px;margin-bottom:16px}
+.ok{background:#e7f6ef;color:#0b6b46}.err{background:#fdecec;color:#9b1c1c}.info{background:#e8f3f9;color:#0c4a6e}
+audio{width:100%;margin:10px 0}
+img.cover{width:100%;border-radius:14px;margin-bottom:16px}
+img.sig{max-width:100%;border-radius:12px;display:block;margin:10px auto}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-top:1px solid var(--sand)}
+.item:first-of-type{border-top:none}
+.small{font-size:12px;color:var(--light)}
+pre{white-space:pre-wrap;font-family:inherit;font-size:14px;color:var(--muted);line-height:1.8}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><a href="index.html">YUMU</a><a class="s" href="index.html">← Torna al sito</a></header>
+<main>
+  <div id="msg"></div>
+  <div id="vista"></div>
+  <p class="small" style="text-align:center;margin-top:24px">Gli ascolti guidati non sono un dispositivo medico e non sostituiscono il parere del medico.</p>
+</main>
+
+<script>
+const firebaseConfig={apiKey:"AIzaSyAIgVtY9Tya43c2_cb5-YZgeNPZ7GRyZ3A",authDomain:"yumu-trattamenti.firebaseapp.com",projectId:"yumu-trattamenti",storageBucket:"yumu-trattamenti.firebasestorage.app",messagingSenderId:"774486584577",appId:"1:774486584577:web:3ad1278640ddf65a8b7f00"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const API='https://yumu-api-774486584577.europe-west6.run.app';
+const SITE=location.origin+location.pathname.replace(/[^\/]*$/,'');
+const params=new URLSearchParams(location.search);
+let itemId=params.get('item')||'';
+const pagato=params.get('pagato')==='1';
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safe(u){return /^https:\/\//.test(u||'')?u:'';}
+function msg(t,c){$('msg').innerHTML=t?'<div class="msg '+(c||'info')+'">'+t+'</div>':'';}
+function deviceId(){let d='';try{d=localStorage.getItem('yumu_dev')||'';}catch(e){}
+  if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());try{localStorage.setItem('yumu_dev',d);}catch(e){}}return d;}
+function fmt(ms){return new Date(ms).toLocaleDateString('it-CH',{day:'numeric',month:'long',year:'numeric'});}
+
+// ---------- Schermata: inserisci email ----------
+function vistaEmail(){
+  msg(pagato?'Grazie per il tuo acquisto! Per aprire l\'ascolto, scrivi qui sotto la stessa email che hai usato per il pagamento: ti mandiamo un link di accesso.':'','ok');
+  $('vista').innerHTML='<div class="box"><h1>Area ascolto</h1><p>Scrivi la tua email: ti inviamo un link personale per accedere ai tuoi ascolti. Non servono password.</p>'+
+   '<input type="email" id="em" placeholder="la tua email" autocomplete="email"><button id="inv" onclick="inviaLink()">Ricevi il link di accesso</button></div>';
+}
+async function inviaLink(){
+  const em=$('em').value.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(em)){msg('Controlla l\'indirizzo email.','err');return;}
+  $('inv').disabled=true;
+  try{
+    const url=SITE+'ascolto.html'+(itemId?'?item='+encodeURIComponent(itemId):'');
+    await auth.sendSignInLinkToEmail(em,{url,handleCodeInApp:true});
+    try{localStorage.setItem('yumu_email',em);}catch(e){}
+    msg('','');
+    $('vista').innerHTML='<div class="box"><h1>Controlla la tua email</h1><p>Abbiamo inviato un link a <b>'+esc(em)+'</b>. Aprilo da questo dispositivo per entrare. Se non lo vedi, guarda anche nello spam. Il link vale poco tempo.</p></div>';
+  }catch(e){
+    $('inv').disabled=false;
+    msg('Non siamo riusciti a inviare il link. Riprova tra poco.','err');
+  }
+}
+
+// ---------- Chiamata protetta ----------
+async function chiama(extra){
+  const u=auth.currentUser;
+  if(!u)throw {code:401};
+  const tok=await u.getIdToken();
+  const r=await fetch(API+'/accesso',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+tok},
+    body:JSON.stringify(Object.assign({deviceId:deviceId()},extra||{}))});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw {code:r.status,errore:d.errore};
+  return d;
+}
+
+// ---------- Elenco acquisti ----------
+async function vistaElenco(nuovo){
+  msg('','');
+  $('vista').innerHTML='<div class="box"><p>Carico i tuoi ascolti…</p></div>';
+  let d;
+  try{d=await chiama({nuovoAccesso:!!nuovo});}catch(e){return gestisciErrore(e);}
+  if(!d.acquisti.length){
+    // dopo un pagamento il sistema può impiegare qualche secondo a registrarlo
+    if(pagato&&vistaElenco.t<6){vistaElenco.t++;msg('Sto confermando il tuo pagamento…','info');setTimeout(()=>vistaElenco(false),3000);return;}
+    $('vista').innerHTML='<div class="box"><h1>I tuoi ascolti</h1><p>Con questa email non risultano acquisti attivi. Se hai appena pagato, attendi un minuto e ricarica la pagina. Controlla di usare la stessa email del pagamento.</p><p style="margin-top:14px"><button class="btn2" onclick="esci()">Usa un\'altra email</button></p></div>';
+    return;
+  }
+  if(itemId&&d.acquisti.some(a=>a.id===itemId))return vistaAscolto(itemId);
+  let h='<div class="box"><h1>I tuoi ascolti</h1>';
+  d.acquisti.forEach(a=>{h+='<div class="item"><div><b>'+esc(a.titolo)+'</b><div class="small">Accesso fino al '+fmt(a.scade)+'</div></div><button onclick="vistaAscolto(\''+esc(a.id)+'\')">Apri</button></div>';});
+  h+='</div><p style="text-align:center"><button class="btn2" onclick="esci()">Esci</button></p>';
+  $('vista').innerHTML=h;
+}
+vistaElenco.t=0;
+
+// ---------- Pagina di un ascolto ----------
+async function vistaAscolto(id){
+  msg('','');
+  $('vista').innerHTML='<div class="box"><p>Carico l\'ascolto…</p></div>';
+  let d;
+  try{d=await chiama({itemId:id});}catch(e){return gestisciErrore(e);}
+  let h='<div class="box">';
+  if(safe(d.copertina))h+='<img class="cover" src="'+esc(d.copertina)+'" alt="">';
+  h+='<h1>'+esc(d.titolo)+'</h1>';
+  if(d.sottotitolo)h+='<p>'+esc(d.sottotitolo)+'</p>';
+  h+='<p class="small" style="margin-top:6px">'+(d.durata?'Durata: '+esc(d.durata)+' · ':'')+'Accesso fino al '+fmt(d.scade)+'</p>';
+  if(safe(d.audio))h+='<audio id="aud" controls controlsList="nodownload noplaybackrate" preload="none" src="'+esc(d.audio)+'"></audio><p class="small">Ascolto in streaming su un dispositivo alla volta.</p>';
+  h+='</div>';
+  if(safe(d.scheda))h+='<div class="box"><h2>📄 Scheda di monitoraggio</h2><p style="margin-bottom:12px">Da scaricare e compilare durante il percorso.</p><a class="btn" href="'+esc(d.scheda)+'">Scarica la scheda (PDF)</a></div>';
+  if(safe(d.sigillo)||d.istruzioniSigillo){
+    h+='<div class="box"><h2>✴️ Sigillo della traccia</h2>';
+    if(safe(d.sigillo))h+='<img class="sig" src="'+esc(d.sigillo)+'" alt="Sigillo">';
+    if(d.istruzioniSigillo)h+='<h2 style="margin-top:14px">Come usarlo</h2><pre>'+esc(d.istruzioniSigillo)+'</pre>';
+    h+='</div>';
+  }
+  h+='<p style="text-align:center"><button class="btn2" onclick="itemId=\'\';vistaElenco(false)">← I miei ascolti</button> <button class="btn2" onclick="esci()">Esci</button></p>';
+  $('vista').innerHTML=h;
+  const a=$('aud');if(a)a.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+function gestisciErrore(e){
+  if(e&&e.code===409){
+    msg(esc(e.errore||'Hai effettuato l\'accesso da un altro dispositivo.'),'err');
+    $('vista').innerHTML='<div class="box"><p>Per ascoltare da questo dispositivo, richiedi un nuovo link: l\'altro dispositivo verrà scollegato.</p><p style="margin-top:14px"><button onclick="esci()">Richiedi un nuovo link</button></p></div>';
+  }else if(e&&(e.code===401)){
+    vistaEmail();
+  }else if(e&&e.code===403){
+    msg(esc(e.errore||'Accesso non disponibile.'),'err');
+    vistaElenco(false);
+  }else{
+    msg('Qualcosa non ha funzionato. Riprova tra poco.','err');
+  }
+}
+async function esci(){try{await auth.signOut();}catch(e){}vistaEmail();}
+
+// ---------- Avvio ----------
+(async function(){
+  try{
+    if(auth.isSignInWithEmailLink(location.href)){
+      let em='';try{em=localStorage.getItem('yumu_email')||'';}catch(e){}
+      if(!em)em=(prompt('Per sicurezza, scrivi l\'email a cui hai ricevuto il link:')||'').trim().toLowerCase();
+      if(!em){vistaEmail();return;}
+      try{
+        await auth.signInWithEmailLink(em,location.href);
+      }catch(e){
+        msg('Il link non è più valido o è scaduto. Richiedine uno nuovo.','err');vistaEmail();return;
+      }
+      history.replaceState(null,'',SITE+'ascolto.html'+(itemId?'?item='+encodeURIComponent(itemId):''));
+      await vistaElenco(true);
+      return;
+    }
+    await new Promise(r=>{const un=auth.onAuthStateChanged(u=>{un();r(u);});}).then(async u=>{
+      if(u)await vistaElenco(false);else vistaEmail();
+    });
+  }catch(e){msg('Errore imprevisto. Ricarica la pagina.','err');}
+})();
+</script>
+</body>
+</html>
