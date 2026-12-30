@@ -128,11 +128,17 @@ async function vistaAscolto(id){
   h+='<p class="small" style="margin-top:6px">'+(d.durata?'Durata: '+esc(d.durata)+' · ':'')+'Accesso fino al '+fmt(d.scade)+'</p>';
   if(safe(d.audio))h+='<audio id="aud" controls controlsList="nodownload noplaybackrate" preload="none" src="'+esc(d.audio)+'"></audio><p class="small">Ascolto in streaming su un dispositivo alla volta.</p>';
   h+='</div>';
-  if(safe(d.scheda))h+='<div class="box"><h2>📄 Scheda di monitoraggio</h2><p style="margin-bottom:12px">Da scaricare e compilare durante il percorso.</p><a class="btn" href="'+esc(d.scheda)+'">Scarica la scheda (PDF)</a></div>';
-  if(safe(d.sigillo)||d.istruzioniSigillo){
+  const LG=(d.lingue||[]);
+  const schede=[];if(safe(d.scheda))schede.push({n:'Italiano',u:d.scheda});LG.forEach(l=>{if(safe(l.scheda))schede.push({n:l.nome,u:l.scheda});});
+  if(schede.length)h+='<div class="box"><h2>📄 Scheda di monitoraggio</h2><p style="margin-bottom:12px">Da scaricare e compilare durante il percorso.</p>'+schede.map(x=>'<a class="btn" style="margin:0 8px 8px 0" href="'+esc(x.u)+'">Scarica la scheda (PDF) — '+esc(x.n)+'</a>').join('')+'</div>';
+  const testi=[];if(d.istruzioniSigillo)testi.push({n:'Italiano',t:d.istruzioniSigillo});LG.forEach(l=>{if(l.istruzioniSigillo)testi.push({n:l.nome,t:l.istruzioniSigillo});});
+  window.__testi=testi;
+  if(safe(d.sigillo)||testi.length){
     h+='<div class="box"><h2>✴️ Sigillo della traccia</h2>';
     if(safe(d.sigillo))h+='<img class="sig" src="'+esc(d.sigillo)+'" alt="Sigillo">';
-    if(d.istruzioniSigillo)h+='<h2 style="margin-top:14px">Come usarlo</h2><pre>'+esc(d.istruzioniSigillo)+'</pre>';
+    if(testi.length){h+='<h2 style="margin-top:14px">Come usarlo</h2>';
+      if(testi.length>1)h+='<div style="margin-bottom:10px">'+testi.map((x,i)=>'<button class="btn2 lt" data-i="'+i+'" style="padding:8px 16px;margin:0 6px 6px 0" onclick="mostraTesto('+i+')">'+esc(x.n)+'</button>').join('')+'</div>';
+      h+='<pre id="testo-sigillo">'+esc(testi[0].t)+'</pre>';}
     h+='</div>';
   }
   h+='<p style="text-align:center"><button class="btn2" onclick="itemId=\'\';vistaElenco(false)">← I miei ascolti</button> <button class="btn2" onclick="esci()">Esci</button></p>';
@@ -176,6 +182,7 @@ async function esci(){try{await auth.signOut();}catch(e){}vistaEmail();}
     });
   }catch(e){msg('Errore imprevisto. Ricarica la pagina.','err');}
 })();
+function mostraTesto(i){var p=document.getElementById('testo-sigillo');if(p&&window.__testi&&window.__testi[i])p.textContent=window.__testi[i].t;}
 </script>
 </body>
 </html>
