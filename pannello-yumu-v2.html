@@ -441,6 +441,7 @@ async function initApp(){await loadTreatments();renderDashboard();loadAllForms()
 // FIREBASE HELPERS
 async function fbSave(id,data){await db.collection('site').doc(id).set(data);}
 async function fbLoad(id){const d=await db.collection('site').doc(id).get();return d.exists?d.data():null;}
+const LANGS=[{c:"en",n:"English"},{c:"es",n:"Español"},{c:"fr",n:"Français"},{c:"de",n:"Deutsch"}];
 function newId(p){return p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
 let CAT=null,catLoaded=false,treatView='sez',curSezId=null,curCatId=null;
 const getSez=()=>CAT&&CAT.sezioni.find(s=>s.id===curSezId);
@@ -562,6 +563,12 @@ function showItemForm(eid){
     <label class="form-label" style="font-size:13px;">Scheda PDF (es. scheda dei 21 giorni)</label><input class="form-input" id="if-pdffile" type="file" accept="application/pdf,.pdf"/><div class="form-hint">${t.pdfPath?'✅ Già caricata: <code>'+esc(t.pdfPath.split('/').pop())+'</code>. Scegline un\'altra solo per sostituirla.':'Nessuna scheda caricata.'}</div>
     <label class="form-label" style="font-size:13px;margin-top:10px;">Sigillo della traccia (immagine)</label><input class="form-input" id="if-sigfile" type="file" accept="image/png,image/jpeg,image/webp"/><div class="form-hint">${t.sigilloPath?'✅ Già caricato: <code>'+esc(t.sigilloPath.split('/').pop())+'</code>. Scegline un altro solo per sostituirlo.':'Nessun sigillo caricato.'}</div>
     <label class="form-label" style="font-size:13px;margin-top:10px;">Come usare il sigillo (testo)</label><textarea class="form-textarea" id="if-sigtext" style="height:120px;" placeholder="${t.sigilloTextPath?'Testo già salvato (privato). Scrivi qui solo se vuoi sostituirlo con uno nuovo.':'Scrivi qui le istruzioni per usare il sigillo.'}"></textarea></div>
+  <div class="form-group" id="g-langs"><label class="form-label">🌍 Bonus in altre lingue (protetti, facoltativi)</label>
+    <div class="form-hint" style="margin-bottom:8px;">Per ogni lingua puoi caricare la scheda PDF e scrivere il testo "come usare il sigillo". Se lasci vuoto, quella lingua non compare. Il sigillo (immagine) è lo stesso per tutte.</div>
+    ${LANGS.map(l=>{const q=(t.langs||{})[l.c]||{};return `<div style="border:1px solid var(--border,#dfe8ee);border-radius:12px;padding:12px;margin-bottom:10px;"><div style="font-weight:600;margin-bottom:6px;">${l.n}</div>
+    <label class="form-label" style="font-size:13px;">Scheda PDF (${l.n})</label><input class="form-input" id="if-pdf-${l.c}" type="file" accept="application/pdf,.pdf"/><div class="form-hint">${q.pdfPath?'✅ Già caricata: <code>'+esc(q.pdfPath.split('/').pop())+'</code>. Scegline un\'altra solo per sostituirla.':'Nessuna scheda caricata.'}</div>
+    <label class="form-label" style="font-size:13px;margin-top:8px;">Come usare il sigillo — testo (${l.n})</label><textarea class="form-textarea" id="if-sigtext-${l.c}" style="height:90px;" placeholder="${q.sigilloTextPath?'Testo già salvato (privato). Scrivi qui solo per sostituirlo.':'Scrivi qui le istruzioni in questa lingua.'}"></textarea></div>`;}).join('')}
+  </div>
   <div class="form-group"><label class="form-label">Immagine di copertina</label><input class="form-input" id="if-coverfile" type="file" accept="image/png,image/jpeg,image/webp"/><div class="form-hint">Scegli l'immagine dal computer, oppure scrivi sotto un indirizzo/percorso.</div><input class="form-input" id="if-cover" value="${v('coverUrl')}" placeholder="https://… oppure files/copertina.jpg" style="margin-top:8px;"/></div>
   <div id="if-prog" class="form-hint" style="display:none;font-weight:600;color:var(--teal);margin-bottom:12px;"></div>
   <div class="form-grid-2" id="g-buy">
@@ -618,6 +625,7 @@ async function saveItem(eid){
   let storagePath=prev.storagePath||'',storageSize=prev.storageSize||0,coverFinal=cover;
   const af=$id('if-audiofile')&&$id('if-audiofile').files[0],cf=$id('if-coverfile')&&$id('if-coverfile').files[0];
   let pdfPath=prev.pdfPath||'',sigilloPath=prev.sigilloPath||'',sigilloTextPath=prev.sigilloTextPath||'';
+  const langs=JSON.parse(JSON.stringify(prev.langs||{}));
   const pf=$id('if-pdffile')&&$id('if-pdffile').files[0],sf=$id('if-sigfile')&&$id('if-sigfile').files[0],stxt=$id('if-sigtext')?$id('if-sigtext').value.trim():'';
   if(pf&&pf.size>40*1024*1024){showNotif('⚠️ La scheda PDF è troppo pesante (massimo 40 MB)','error');return;}
   if(sf&&sf.size>15*1024*1024){showNotif('⚠️ Il sigillo è troppo pesante (massimo 15 MB)','error');return;}
@@ -630,9 +638,17 @@ async function saveItem(eid){
       if(pf){pdfPath='audio/'+newId_+'/scheda-'+safeName(pf.name);await uploadFile(pf,pdfPath,'Scheda PDF');}
       if(sf){sigilloPath='audio/'+newId_+'/sigillo-'+safeName(sf.name);await uploadFile(sf,sigilloPath,'Sigillo');}
       if(stxt){sigilloTextPath='audio/'+newId_+'/come-usare-sigillo.txt';await uploadFile(new Blob([stxt],{type:'text/plain'}),sigilloTextPath,'Istruzioni sigillo');}
+      for(const l of LANGS){
+        const lf=$id('if-pdf-'+l.c)&&$id('if-pdf-'+l.c).files[0],lt=$id('if-sigtext-'+l.c)?$id('if-sigtext-'+l.c).value.trim():'';
+        if(lf&&lf.size>40*1024*1024){showNotif('⚠️ Il PDF in '+l.n+' è troppo pesante (massimo 40 MB)','error');return;}
+        langs[l.c]=langs[l.c]||{};
+        if(lf){langs[l.c].pdfPath='audio/'+newId_+'/scheda-'+l.c+'-'+safeName(lf.name);await uploadFile(lf,langs[l.c].pdfPath,'Scheda PDF ('+l.n+')');}
+        if(lt){langs[l.c].sigilloTextPath='audio/'+newId_+'/come-usare-sigillo-'+l.c+'.txt';await uploadFile(new Blob([lt],{type:'text/plain'}),langs[l.c].sigilloTextPath,'Istruzioni sigillo ('+l.n+')');}
+        if(!langs[l.c].pdfPath&&!langs[l.c].sigilloTextPath)delete langs[l.c];
+      }
     }
   }catch(e){showNotif('⚠️ Caricamento non riuscito: '+(e&&e.code?e.code:e.message),'error');return;}
-  const t={id:newId_,tipo,title,subtitle:g('if-sub'),presentation:g('if-pres'),description:g('if-desc'),body:(tipo==='testo'&&acc==='free')?$id('if-body').value.trim():'',fileUrl:acc==='free'?file:'',coverUrl:coverFinal,storagePath:(tipo==='audio'&&acc==='paid')?storagePath:'',storageSize:(tipo==='audio'&&acc==='paid')?storageSize:0,pdfPath:(tipo==='audio'&&acc==='paid')?pdfPath:'',sigilloPath:(tipo==='audio'&&acc==='paid')?sigilloPath:'',sigilloTextPath:(tipo==='audio'&&acc==='paid')?sigilloTextPath:'',access:acc,price:acc==='paid'?g('if-price'):'',buyUrl:acc==='paid'?buy:'',sistema:g('if-sis'),hz:'',differential:'',duration:g('if-dur'),target:g('if-target'),benefits:lines($id('if-ben').value),trailer:tipo==='corso'?g('if-trailer'):'',program:[],lessons:lessons,unlock:tipo==='corso'?g('if-unlock'):'',unlockNote:tipo==='corso'?g('if-unlocknote'):'',payNote:tipo==='corso'?g('if-paynote'):'',tags:g('if-tag').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)};
+  const t={id:newId_,tipo,title,subtitle:g('if-sub'),presentation:g('if-pres'),description:g('if-desc'),body:(tipo==='testo'&&acc==='free')?$id('if-body').value.trim():'',fileUrl:acc==='free'?file:'',coverUrl:coverFinal,storagePath:(tipo==='audio'&&acc==='paid')?storagePath:'',storageSize:(tipo==='audio'&&acc==='paid')?storageSize:0,pdfPath:(tipo==='audio'&&acc==='paid')?pdfPath:'',sigilloPath:(tipo==='audio'&&acc==='paid')?sigilloPath:'',sigilloTextPath:(tipo==='audio'&&acc==='paid')?sigilloTextPath:'',langs:(tipo==='audio'&&acc==='paid')?langs:{},access:acc,price:acc==='paid'?g('if-price'):'',buyUrl:acc==='paid'?buy:'',sistema:g('if-sis'),hz:'',differential:'',duration:g('if-dur'),target:g('if-target'),benefits:lines($id('if-ben').value),trailer:tipo==='corso'?g('if-trailer'):'',program:[],lessons:lessons,unlock:tipo==='corso'?g('if-unlock'):'',unlockNote:tipo==='corso'?g('if-unlocknote'):'',payNote:tipo==='corso'?g('if-paynote'):'',tags:g('if-tag').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)};
   const destId=g('if-cat'),dest=sez.categorie.find(k=>k.id===destId)||cat;
   const i=eid?cat.elementi.findIndex(x=>x.id===eid):-1;
   if(i>=0&&dest===cat)cat.elementi[i]=t;else{if(i>=0)cat.elementi.splice(i,1);dest.elementi.push(t);}
