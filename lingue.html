@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YUMU — Lingue / Languages</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0891b2;--blue:#1565a8;--deep:#0c2d48;--muted:#4b6478;--sand:#dfe8ee;--warm:#f3f7f9;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Outfit',sans-serif;background:var(--warm);color:var(--deep);min-height:100vh;line-height:1.7}
+header{background:#fff;border-bottom:1px solid var(--sand);padding:16px 24px;display:flex;justify-content:space-between;align-items:center}
+header a{font-family:'Playfair Display',serif;font-size:22px;color:var(--deep);text-decoration:none;letter-spacing:2px}
+header a.s{font-family:'Outfit',sans-serif;font-size:13px;letter-spacing:0;color:var(--teal)}
+main{max-width:720px;margin:32px auto;padding:0 18px 60px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tabs button{padding:10px 20px;border-radius:999px;border:1px solid var(--teal);background:#fff;color:var(--teal);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.tabs button.on{background:linear-gradient(135deg,var(--teal),var(--blue));color:#fff;border-color:transparent}
+.box{background:#fff;border:1px solid var(--sand);border-radius:18px;padding:28px}
+h1{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:14px;line-height:1.3}
+p{font-size:15px;color:var(--muted);margin-bottom:14px}
+.note{font-size:13px;color:#6b8294;border-top:1px solid var(--sand);padding-top:14px;margin-top:6px}
+</style>
+</head>
+<body>
+<header><a href="index.html">YUMU</a><a class="s" href="index.html">← Sito / Site</a></header>
+<main>
+<div class="tabs" id="tabs"></div>
+<div class="box" id="box"></div>
+</main>
+<script>
+const L={
+it:{n:'Italiano',h:'Le tracce sono in italiano: puoi ascoltarle anche se non lo parli.',
+p:['I decreti sono registrati a volume molto basso, dietro la musica e le frequenze, e l\'ascolto non richiede di comprendere le parole. Per questo puoi ascoltare le tracce anche senza una traduzione.','L\'esperienza è personale e non possiamo garantire risultati.'],
+d:'Non è un dispositivo medico e non sostituisce il parere del medico.'},
+en:{n:'English',h:'The tracks are in Italian: you can listen even if you don\'t speak it.',
+p:['The decrees are recorded at a very low volume, behind the music and the frequencies, and listening does not require understanding the words. So you can listen to the tracks without a translation.','The experience is personal and we cannot guarantee any results.'],
+d:'This is not a medical device and does not replace medical advice.'},
+es:{n:'Español',h:'Las pistas están en italiano: puedes escucharlas aunque no hables este idioma.',
+p:['Los decretos están grabados a un volumen muy bajo, detrás de la música y las frecuencias, y para escucharlos no hace falta entender las palabras. Por eso puedes escuchar las pistas sin necesidad de traducción.','La experiencia es personal y no podemos garantizar resultados.'],
+d:'No es un producto sanitario y no sustituye el consejo médico.'},
+fr:{n:'Français',h:'Les pistes sont en italien : vous pouvez les écouter même si vous ne parlez pas cette langue.',
+p:['Les décrets sont enregistrés à très faible volume, derrière la musique et les fréquences, et l\'écoute ne demande pas de comprendre les mots. Vous pouvez donc écouter les pistes sans traduction.','L\'expérience est personnelle et nous ne pouvons garantir aucun résultat.'],
+d:'Ce n\'est pas un dispositif médical et cela ne remplace pas l\'avis d\'un médecin.'},
+de:{n:'Deutsch',h:'Die Tracks sind auf Italienisch: Du kannst sie auch hören, wenn du kein Italienisch sprichst.',
+p:['Die Dekrete sind sehr leise aufgenommen, hinter der Musik und den Frequenzen, und zum Hören muss man die Worte nicht verstehen. Du kannst die Tracks also ohne Übersetzung hören.','Die Erfahrung ist persönlich, und wir können keine Ergebnisse garantieren.'],
+d:'Es ist kein Medizinprodukt und ersetzt keine ärztliche Beratung.'}
+};
+function show(k){
+  document.documentElement.lang=k;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  const x=L[k];
+  document.getElementById('box').innerHTML='<h1></h1>'+x.p.map(()=>'<p></p>').join('')+'<p class="note"></p>';
+  const b=document.getElementById('box');
+  b.querySelector('h1').textContent=x.h;
+  const ps=b.querySelectorAll('p:not(.note)');x.p.forEach((t,i)=>ps[i].textContent=t);
+  b.querySelector('.note').textContent=x.d;
+}
+const t=document.getElementById('tabs');
+Object.keys(L).forEach(k=>{const b=document.createElement('button');b.textContent=L[k].n;b.dataset.k=k;b.onclick=()=>show(k);t.appendChild(b);});
+const q=(new URLSearchParams(location.search).get('l')||(navigator.language||'it').slice(0,2)).toLowerCase();
+show(L[q]?q:'it');
+</script>
+</body>
+</html>
