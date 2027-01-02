@@ -568,6 +568,17 @@ function showItemForm(eid){
     ${LANGS.map(l=>{const q=(t.langs||{})[l.c]||{};return `<div style="border:1px solid var(--border,#dfe8ee);border-radius:12px;padding:12px;margin-bottom:10px;"><div style="font-weight:600;margin-bottom:6px;">${l.n}</div>
     <label class="form-label" style="font-size:13px;margin-top:8px;">Come usare il sigillo — testo (${l.n})</label><textarea class="form-textarea" id="if-sigtext-${l.c}" style="height:90px;" placeholder="${q.sigilloTextPath?'Testo già salvato (privato). Scrivi qui solo per sostituirlo.':'Scrivi qui le istruzioni in questa lingua.'}"></textarea></div>`;}).join('')}
   </div>
+  <details class="form-group" id="g-tr" style="margin-bottom:16px;" ${t.tr&&Object.keys(t.tr).length?'open':''}><summary style="font-size:13px;font-weight:600;color:var(--teal);cursor:pointer;">🌍 Traduzioni di questa traccia (inglese, spagnolo, francese, tedesco)</summary>
+    <div class="form-hint" style="margin:8px 0;">Facoltative: se una lingua è vuota, il sito mostra il testo italiano. Puoi incollare tutto insieme qui sotto e premere <b>Compila i campi</b>.</div>
+    <textarea class="form-textarea" id="if-tr-all" style="height:110px;" placeholder="=== EN ===&#10;Titolo: …&#10;Sottotitolo: …&#10;Descrizione: …&#10;Presentazione:&#10;…&#10;Punti chiave:&#10;- …&#10;=== ES ===&#10;…"></textarea>
+    <button type="button" class="btn btn-secondary btn-sm" style="margin:8px 0 12px;" onclick="fillTranslations()">Compila i campi</button>
+    ${LANGS.map(l=>{const q=(t.tr||{})[l.c]||{};return `<div style="border:1px solid var(--border,#dfe8ee);border-radius:12px;padding:12px;margin-bottom:10px;"><div style="font-weight:600;margin-bottom:6px;">${l.n}</div>
+      <label class="form-label" style="font-size:13px;">Titolo</label><input class="form-input" id="if-tr-${l.c}-title" value="${esc(q.title||'')}"/>
+      <label class="form-label" style="font-size:13px;margin-top:8px;">Sottotitolo</label><input class="form-input" id="if-tr-${l.c}-sub" value="${esc(q.subtitle||'')}"/>
+      <label class="form-label" style="font-size:13px;margin-top:8px;">Descrizione</label><textarea class="form-textarea" id="if-tr-${l.c}-desc" style="height:70px;">${esc(q.description||'')}</textarea>
+      <label class="form-label" style="font-size:13px;margin-top:8px;">Presentazione</label><textarea class="form-textarea" id="if-tr-${l.c}-pres" style="height:110px;">${esc(q.presentation||'')}</textarea>
+      <label class="form-label" style="font-size:13px;margin-top:8px;">Punti chiave (uno per riga)</label><textarea class="form-textarea" id="if-tr-${l.c}-ben" style="height:90px;">${esc((q.benefits||[]).join('\n'))}</textarea></div>`;}).join('')}
+  </details>
   <div class="form-group"><label class="form-label">Immagine di copertina</label><input class="form-input" id="if-coverfile" type="file" accept="image/png,image/jpeg,image/webp"/><div class="form-hint">Scegli l'immagine dal computer, oppure scrivi sotto un indirizzo/percorso.</div><input class="form-input" id="if-cover" value="${v('coverUrl')}" placeholder="https://… oppure files/copertina.jpg" style="margin-top:8px;"/></div>
   <div id="if-prog" class="form-hint" style="display:none;font-weight:600;color:var(--teal);margin-bottom:12px;"></div>
   <div class="form-grid-2" id="g-buy">
@@ -625,6 +636,9 @@ async function saveItem(eid){
   const af=$id('if-audiofile')&&$id('if-audiofile').files[0],cf=$id('if-coverfile')&&$id('if-coverfile').files[0];
   let pdfPath=prev.pdfPath||'',sigilloPath=prev.sigilloPath||'',sigilloTextPath=prev.sigilloTextPath||'';
   const langs=JSON.parse(JSON.stringify(prev.langs||{}));
+  const trOut={};LANGS.forEach(l=>{const gv=k=>{const e=$id('if-tr-'+l.c+'-'+k);return e?e.value.trim():'';};
+    const o={title:gv('title'),subtitle:gv('sub'),description:gv('desc'),presentation:gv('pres'),benefits:gv('ben').split('\n').map(x=>x.trim()).filter(Boolean)};
+    if(o.title||o.subtitle||o.description||o.presentation||o.benefits.length)trOut[l.c]=o;});
   const pf=$id('if-pdffile')&&$id('if-pdffile').files[0],sf=$id('if-sigfile')&&$id('if-sigfile').files[0],stxt=$id('if-sigtext')?$id('if-sigtext').value.trim():'';
   if(pf&&pf.size>40*1024*1024){showNotif('⚠️ La scheda PDF è troppo pesante (massimo 40 MB)','error');return;}
   if(sf&&sf.size>15*1024*1024){showNotif('⚠️ Il sigillo è troppo pesante (massimo 15 MB)','error');return;}
@@ -647,13 +661,38 @@ async function saveItem(eid){
       }
     }
   }catch(e){showNotif('⚠️ Caricamento non riuscito: '+(e&&e.code?e.code:e.message),'error');return;}
-  const t={id:newId_,tipo,title,subtitle:g('if-sub'),presentation:g('if-pres'),description:g('if-desc'),body:(tipo==='testo'&&acc==='free')?$id('if-body').value.trim():'',fileUrl:acc==='free'?file:'',coverUrl:coverFinal,storagePath:(tipo==='audio'&&acc==='paid')?storagePath:'',storageSize:(tipo==='audio'&&acc==='paid')?storageSize:0,pdfPath:(tipo==='audio'&&acc==='paid')?pdfPath:'',sigilloPath:(tipo==='audio'&&acc==='paid')?sigilloPath:'',sigilloTextPath:(tipo==='audio'&&acc==='paid')?sigilloTextPath:'',langs:(tipo==='audio'&&acc==='paid')?langs:{},access:acc,price:acc==='paid'?g('if-price'):'',buyUrl:acc==='paid'?buy:'',sistema:g('if-sis'),hz:'',differential:'',duration:g('if-dur'),target:g('if-target'),benefits:lines($id('if-ben').value),trailer:tipo==='corso'?g('if-trailer'):'',program:[],lessons:lessons,unlock:tipo==='corso'?g('if-unlock'):'',unlockNote:tipo==='corso'?g('if-unlocknote'):'',payNote:tipo==='corso'?g('if-paynote'):'',tags:g('if-tag').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)};
+  const t={id:newId_,tipo,title,subtitle:g('if-sub'),presentation:g('if-pres'),description:g('if-desc'),body:(tipo==='testo'&&acc==='free')?$id('if-body').value.trim():'',fileUrl:acc==='free'?file:'',coverUrl:coverFinal,storagePath:(tipo==='audio'&&acc==='paid')?storagePath:'',storageSize:(tipo==='audio'&&acc==='paid')?storageSize:0,pdfPath:(tipo==='audio'&&acc==='paid')?pdfPath:'',sigilloPath:(tipo==='audio'&&acc==='paid')?sigilloPath:'',sigilloTextPath:(tipo==='audio'&&acc==='paid')?sigilloTextPath:'',langs:(tipo==='audio'&&acc==='paid')?langs:{},tr:trOut,access:acc,price:acc==='paid'?g('if-price'):'',buyUrl:acc==='paid'?buy:'',sistema:g('if-sis'),hz:'',differential:'',duration:g('if-dur'),target:g('if-target'),benefits:lines($id('if-ben').value),trailer:tipo==='corso'?g('if-trailer'):'',program:[],lessons:lessons,unlock:tipo==='corso'?g('if-unlock'):'',unlockNote:tipo==='corso'?g('if-unlocknote'):'',payNote:tipo==='corso'?g('if-paynote'):'',tags:g('if-tag').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean)};
   const destId=g('if-cat'),dest=sez.categorie.find(k=>k.id===destId)||cat;
   const i=eid?cat.elementi.findIndex(x=>x.id===eid):-1;
   if(i>=0&&dest===cat)cat.elementi[i]=t;else{if(i>=0)cat.elementi.splice(i,1);dest.elementi.push(t);}
   await saveTreatments();showNotif(eid?'✅ Modificato!':'✅ Aggiunto!','success');renderTreatments();
 }
 function deleteItem(id){openModal('Elimina contenuto','Sei sicura di voler eliminare questo contenuto?',async()=>{const cat=getCat();cat.elementi=cat.elementi.filter(t=>t.id!==id);await saveTreatments();showNotif('🗑️ Eliminato','success');renderTreatments();});}
+
+function fillTranslations(){
+  const txt=($id('if-tr-all').value||'').replace(/\r/g,'');
+  if(!txt.trim()){showNotif('⚠️ Incolla prima il testo con le traduzioni','error');return;}
+  const parts=txt.split(/^===\s*([A-Za-z]{2})\s*===\s*$/m);
+  let done=[];
+  for(let i=1;i<parts.length;i+=2){
+    const c=parts[i].toLowerCase(),body=parts[i+1]||'';
+    if(!LANGS.some(l=>l.c===c))continue;
+    const lab={titolo:'title',sottotitolo:'sub',descrizione:'desc',presentazione:'pres','punti chiave':'ben'};
+    const got={};let cur=null;
+    body.split('\n').forEach(line=>{
+      const m=line.match(/^\s*(Titolo|Sottotitolo|Descrizione|Presentazione|Punti chiave)\s*:\s*(.*)$/i);
+      if(m){cur=lab[m[1].toLowerCase()];got[cur]=m[2]?[m[2]]:[];}
+      else if(cur)got[cur].push(line);
+    });
+    Object.keys(got).forEach(k=>{
+      let v=got[k].join('\n').trim();
+      if(k==='ben')v=v.split('\n').map(x=>x.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean).join('\n');
+      const el=$id('if-tr-'+c+'-'+k);if(el)el.value=v;
+    });
+    done.push(c.toUpperCase());
+  }
+  showNotif(done.length?('✅ Compilato: '+done.join(', ')+'. Controlla e poi premi Salva.'):'⚠️ Non trovo le lingue: usa le righe === EN ===, === ES ===, === FR ===, === DE ===','success');
+}
 
 // NAV
 const panelTitles={dashboard:'Dashboard',homepage:'Homepage',chisono:'Chi Sono',servizi:'Servizi',testimonianze:'Testimonianze',contatti:'Contatti',piani:'Piani e Prezzi',trattamenti:'Tracce e contenuti',clienti:'Clienti',impostazioni:'Impostazioni'};
