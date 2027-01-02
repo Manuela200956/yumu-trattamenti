@@ -2,6 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>YUMU — Ascolti guidati</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -336,6 +337,7 @@ function applyLang(root){
 }
 function setLang(l){
   if(!LANGS_SITE.includes(l))return;CUR=l;try{localStorage.setItem('yumu_lang',l);}catch(e){}
+  try{document.documentElement.lang=l;}catch(e){}
   const s=document.getElementById('langSel');if(s)s.value=l;
   try{if(typeof renderShop==='function'&&document.getElementById('page-shop')&&document.getElementById('page-shop').classList.contains('active'))renderShop();}catch(e){}
   applyLang();
