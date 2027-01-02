@@ -129,7 +129,7 @@ async function vistaAscolto(id){
   if(safe(d.audio))h+='<audio id="aud" controls controlsList="nodownload noplaybackrate" preload="none" src="'+esc(d.audio)+'"></audio><p class="small">Ascolto in streaming su un dispositivo alla volta.</p>';
   h+='</div>';
   const LG=(d.lingue||[]);
-  const schede=[];if(safe(d.scheda))schede.push({n:'Italiano',u:d.scheda});LG.forEach(l=>{if(safe(l.scheda))schede.push({n:l.nome,u:l.scheda});});
+  const schede=[];if(safe(d.scheda))schede.push({n:(LG.some(l=>safe(l.scheda))?'Italiano':'IT · EN · ES · FR · DE'),u:d.scheda});LG.forEach(l=>{if(safe(l.scheda))schede.push({n:l.nome,u:l.scheda});});
   if(schede.length)h+='<div class="box"><h2>📄 Scheda di monitoraggio</h2><p style="margin-bottom:12px">Da scaricare e compilare durante il percorso.</p>'+schede.map(x=>'<a class="btn" style="margin:0 8px 8px 0" href="'+esc(x.u)+'">Scarica la scheda (PDF) — '+esc(x.n)+'</a>').join('')+'</div>';
   const testi=[];if(d.istruzioniSigillo)testi.push({n:'Italiano',t:d.istruzioniSigillo});LG.forEach(l=>{if(l.istruzioniSigillo)testi.push({n:l.nome,t:l.istruzioniSigillo});});
   window.__testi=testi;
